@@ -104,6 +104,32 @@
       && venter(g.submissionStateMap.getSubmission(s.id, a.id)));
   }
 
+  // Canvas henter elever og innleveringer i puljer (ca. 12 s i et stort fag). Tall før det er ferdig, er feil.
+  const ferdigLastet = (g) => g.props.isStudentDataLoaded !== false && g.props.isSubmissionDataLoaded !== false;
+
+  // Oppgavene læreren faktisk kan få se: Canvas' egne regler (upubliserte o.l.), men uten menyens utvalg.
+  function synligeOppgaver(g) {
+    const alle = Object.values(g.assignments);
+    if (typeof g.filterAssignments !== 'function') return alle;
+    const utvalg = g.searchFilteredAssignmentIds;
+    try { g.searchFilteredAssignmentIds = []; return g.filterAssignments(alle); }
+    finally { g.searchFilteredAssignmentIds = utvalg; }
+  }
+
+  // Per synlig oppgave: spor, leksjon og hvor mange leveringer som venter i de valgte gruppene.
+  function oversikt(g) {
+    const nr = {};
+    moduler(g).forEach((m) => { nr[m.id] = modulNr(m.name); });
+    const grupper = valgteGrupper(g);
+    const elever = Object.values(g.students).filter((s) =>
+      !grupper.length || (s.enrollments || []).some((e) => grupper.includes(String(e.course_section_id))));
+    return synligeOppgaver(g).map((a) => ({
+      merke: merke(a.name),
+      leksjon: leksjon(a, nr),
+      venter: elever.reduce((n, s) => n + (venter(g.submissionStateMap.getSubmission(s.id, a.id)) ? 1 : 0), 0),
+    }));
+  }
+
   let sisteFilter = '';
   const filterNokkel = (g) => `${valgteGrupper(g)}|${statusPå(g)}|${g.props.isSubmissionDataLoaded}`;
   function bruk() {
@@ -269,7 +295,33 @@
 
     const kol = g.gradebookGrid.grid.getColumns().filter((k) => k.type === 'assignment').length;
     const rader = g.gradebookGrid.grid.getDataLength();
-    const tekst = status && (!kol || !rader) ? 'Ingenting venter' : `${kol} oppg. · ${rader} elever`;
+    const lastet = ferdigLastet(g);
+    const tekst = !lastet ? 'Laster …' : status && (!kol || !rader) ? 'Ingenting venter' : `${kol} oppg. · ${rader} elever`;
+
+    // Antall som venter (i valgte grupper), og hvilke knapper som ikke gir treff med det som ellers er valgt.
+    const oppgaver = oversikt(g);
+    const antall = oppgaver.reduce((n, o) => n + o.venter, 0);
+    const statusKnapp = boks.querySelector('button[data-type=status]');
+    if (statusKnapp) {
+      const t = lastet ? `Ikke vurdert · ${antall}` : 'Ikke vurdert';
+      if (statusKnapp.textContent !== t) {
+        statusKnapp.textContent = t;
+        const hjelp = lastet ? `${antall} ${antall === 1 ? 'levering' : 'leveringer'} venter: levert, men ikke satt til Fullført ennå` : 'Teller innleveringer …';
+        statusKnapp.title = hjelp; statusKnapp.setAttribute('aria-label', `Ikke vurdert. ${hjelp}`);
+      }
+    }
+    const aktuelle = status && lastet ? oppgaver.filter((o) => o.venter) : oppgaver;
+    const medLeksjon = aktuelle.filter((o) => !valgteLeksjoner.size || valgteLeksjoner.has(o.leksjon));
+    const medSpor = aktuelle.filter((o) => !valgteMerker.size || valgteMerker.has(o.merke));
+    boks.querySelectorAll('button[data-type=merke],button[data-type=rad],button[data-type=leksjon]').forEach((b) => {
+      const v = b.dataset.verdi, type = b.dataset.type;
+      const treff = type === 'leksjon' ? medSpor.some((o) => o.leksjon === +v)
+        : medLeksjon.some((o) => o.merke && (type === 'rad' ? o.merke.startsWith(v) : o.merke === v));
+      b.classList.toggle('tf-tom', !treff && b.getAttribute('aria-pressed') !== 'true');
+      const navn = b.dataset.navn || (b.dataset.navn = b.title);
+      const hjelp = treff ? navn : `${navn} – ingen treff`;
+      if (b.title !== hjelp) { b.title = hjelp; b.setAttribute('aria-label', hjelp); }
+    });
     if (teller.textContent !== tekst) teller.textContent = tekst;
 
     if (velgLeksjon) {
@@ -296,7 +348,7 @@
   stil.id = ID + '-stil';
   stil.textContent = `
     #gradebook-toolbar-instui-nav{position:relative}
-    #${ID}{--b:28px;--h:26px;--i:34px;--g:20px;--t:128px;--f:13px;position:absolute;bottom:3px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
+    #${ID}{--b:28px;--h:26px;--i:34px;--g:20px;--t:128px;--f:13px;position:absolute;bottom:8px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
     #${ID}[data-steg="1"]{--b:26px;--h:25px;--i:30px;--g:15px;--t:118px}
     #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:11px;--t:108px;--f:12px}
     #${ID} .tf-deler{display:flex;gap:var(--g);width:max-content}
@@ -307,6 +359,8 @@
     #${ID} button:hover{background:#f0f7fb}
     #${ID} button:focus-visible{outline:2px solid #0770a3;outline-offset:1px}
     #${ID} button[aria-pressed=true],#${ID} .tf-valgt{background:#cfe6f3;border-color:#0770a3;box-shadow:inset 0 0 0 1px #0770a3}
+    #${ID} button.tf-tom{color:#75808a;background:#f5f6f7;border-color:#e3e7ea}
+    #${ID} .tf-spor button.tf-tom{color:rgba(45,59,69,.32)}
     #${ID} .tf-spor .tf-rute button{font-size:15px;min-width:var(--i)}
     #${ID} button[data-type=rad]:not([aria-pressed=true]){border-color:transparent;background:transparent}
     #${ID} button[data-type=rad]:hover{background:#f0f7fb}
@@ -319,6 +373,7 @@
     #${ID}[data-steg="3"] .tf-leksjon.tf-apen .tf-rute{display:grid}
     #${ID} .tf-smal{display:none;position:relative;align-items:center;gap:8px;height:56px}
     #${ID}[data-steg=smal] .tf-smal,#${ID}[data-steg=topp] .tf-smal{display:flex}
+    #${ID}[data-steg=smal]{bottom:3px}
     #${ID}[data-steg=topp]{bottom:auto;top:-26px}
     #${ID}[data-steg=topp] .tf-smal{height:30px}
     #${ID} .tf-smal>button{flex:none;height:30px;padding:0 10px;font-size:14px}

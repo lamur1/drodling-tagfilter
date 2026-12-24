@@ -146,3 +146,11 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Feil rettet: ved svært lite plass la «Filter ▾» seg oppå «Importer» (menyen hadde en minstebredde på 90 px).
 - Nytt trinn «topp»: under 330 px ledig plass flyttes «Filter ▾» + valgene opp i den tomme stripen over linjen. Skyver fortsatt ingenting.
 - Testet på etterlignet side i 15 bredder, 380–1320 px: ingen knapper overlapper, linjehøyden er lik.
+
+### 2026.12.24.0927 – fire forbedringer (prosjektleder sa ja til alle)
+1. «Laster …» til Canvas har hentet alle elever og innleveringer (målt i 571: 18 elever etter 1 s, 25 etter 4 s, ferdig etter 12 s).
+2. «Ikke vurdert · N» = antall LEVERINGER som venter i valgte grupper (571: A 14, B 3, C 12, D 0 = 29). Følger ikke spor/leksjon.
+3. Spor og leksjoner uten treff dempes ut fra det som ellers er valgt. Med «Ikke vurdert» på: bare der noe venter står tydelig. De kan fortsatt klikkes.
+4. Menyen løftet 5 px fra «Elevnavn».
+- Bare oppgaver Canvas viser teller med (`filterAssignments`): 95 av 158 i 571.
+- 39 kontroller på etterlignet side; tellingen kontrollert i beta 571.
