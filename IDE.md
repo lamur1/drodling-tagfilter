@@ -121,3 +121,9 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Trinn etter plass (bredde menyen trenger): full 677 → tettere 616 → minst 563 (24 px knapper, grensen for å treffe) →
   leksjoner bak knapp 424 → «Filter ▾» + valgene. Aldri mindre enn 24 px.
 - Prosjektleder har installert utvidelsen i Chrome (0.1.0 virket og viste menyen i beta).
+
+### Versjon 0.2.1 (24.12.2026)
+- 0.2.0 godkjent av prosjektleder i ekte Canvas (beta 571, Chrome): plassering, gruppe, status, spor og leksjon.
+- Ny låst rekkefølge på sporikonene: 📝💬👀📚 – som i Læringslupas hovervindu (erstatter 👀📝💬📚).
+- OBS: Læringslupa sorterer etter når områdene ble OPPRETTET i kurset (`hentSpor`: `a.id - b.id`), så rekkefølgen der kan
+  være en annen i andre kurs. Menyen vår er fast. Forslag: fast rekkefølge også i Læringslupa.

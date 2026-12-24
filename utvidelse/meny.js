@@ -11,7 +11,8 @@
 (() => {
   const ID = 'tagfilter-boks';
   const SPOR = ['🔷', '🟦'];
-  const OMRADER = [['👀', 'Lesing'], ['📝', 'Skriving'], ['💬', 'Muntlig'], ['📚', 'Lærestoff']];
+  // Samme rekkefølge som «Spor:»-linjen i Læringslupas hovervindu.
+  const OMRADER = [['📝', 'Skriving'], ['💬', 'Muntlig'], ['👀', 'Lesing'], ['📚', 'Lærestoff']];
   const IKKE_VURDERT = 'has-ungraded-submissions'; // Canvas' eget navn på filteret
   const valgteMerker = new Set();
   const valgteLeksjoner = new Set();
