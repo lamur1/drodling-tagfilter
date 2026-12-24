@@ -88,3 +88,14 @@ Filteret leser derfor den lagrede tittelen fra Canvas, aldri teksten som vises i
 - Ikke testet: Chrome sammen med Læringslupa, kurs med leksjon 16–30, lærer uten adminrettigheter.
 - Neste: knapp for «ikke vurdert». Forslag: vis bare elever OG oppgaver der noe venter (avventer svar).
 - Åpent: Læringslupa eller temaet? Skal radene også filtreres på elevens tagg?
+
+### Meny 24.12.2026 (`04_meny.js`) – NY FASIT, erstatter 03
+- Rekkefølge (prosjektleders arbeidsflyt): Gruppe → Status → Spor → Leksjon. Sporikoner: 👀📝💬📚 (📚 sist, minst brukt).
+- Egen ✕ per del i stedet for «Vis alle oppgaver».
+- Tre utgaver etter plassen menyen faktisk har (trenger 678 px): ved siden av overskriften / egen linje / «Filter ▾» + valgene.
+- «Ikke vurdert» = levert og ikke ferdig vurdert. Bruker Canvas' filter + egen kontroll, fordi Canvas alene tar med
+  (1) oppgaver der noen i en annen gruppe venter og (2) «vurderte» felt uten karakter og uten innlevering (7 oppgaver, 6 elever i 571).
+- Testet i beta 571 (oppgaver/elever): alle 18/15, A 11/5, B 4/2, C 9/8, D 0/0 – 0 mangler, 0 for mye.
+- Den endelige filen er syntakskontrollert, men selve filen er ikke kjørt i Canvas etter siste retting av «Ikke vurdert»
+  (regelen ble testet for seg i samme side).
+- Neste: prøves av prosjektleder i Chrome sammen med Læringslupa. Avklare: Læringslupa eller tema?
