@@ -127,3 +127,7 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Ny låst rekkefølge på sporikonene: 📝💬👀📚 – som i Læringslupas hovervindu (erstatter 👀📝💬📚).
 - OBS: Læringslupa sorterer etter når områdene ble OPPRETTET i kurset (`hentSpor`: `a.id - b.id`), så rekkefølgen der kan
   være en annen i andre kurs. Menyen vår er fast. Forslag: fast rekkefølge også i Læringslupa.
+
+### Versjonsnummer
+- Fast form fra 24.12.2026: dato og klokkeslett, ÅÅÅÅ.MM.DD.TTMM (som Læringslupa). Settes på nytt ved hver endring i `utvidelse/`.
+- 0.2.1 → 2026.12.24.0909 (samme innhold).
