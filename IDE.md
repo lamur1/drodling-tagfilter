@@ -141,3 +141,8 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Hver gruppebokstav slås av og på for seg; ✕ nullstiller alle. Bruker Canvas' eget flervalg (ett seksjonsfilter per gruppe).
 - Er flervalg slått av i Canvas, bytter klikket gruppe i stedet.
 - Canvas-testen i 571: A+B = 57 elever, A+B+C = 101 (testeleven ligger i alle gruppene og telles én gang).
+
+### 2026.12.24.0917 – svært smal skjerm
+- Feil rettet: ved svært lite plass la «Filter ▾» seg oppå «Importer» (menyen hadde en minstebredde på 90 px).
+- Nytt trinn «topp»: under 330 px ledig plass flyttes «Filter ▾» + valgene opp i den tomme stripen over linjen. Skyver fortsatt ingenting.
+- Testet på etterlignet side i 15 bredder, 380–1320 px: ingen knapper overlapper, linjehøyden er lik.

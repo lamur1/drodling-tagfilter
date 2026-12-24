@@ -5,6 +5,7 @@
 // den skyver aldri på resten av siden. Blir det trangere, velges neste trinn (data-steg):
 //   0 full størrelse → 1 litt tettere → 2 minste størrelse (24 px, må kunne treffes)
 //   → 3 leksjonene bak en knapp → smal: «Filter ▾» + det som er valgt
+//   → topp: som smal, men i den tomme stripen OVER linjen, når det ikke er rom ved siden av overskriften
 // Spor og leksjon endrer bare visningen i nettleseren. Gruppe og status slår Canvas' egne
 // filtre av og på (Canvas husker valget, som når læreren velger det selv).
 // Sender ingenting ut. Finner den ikke det den trenger, vises ingenting og siden får være i fred.
@@ -317,19 +318,23 @@
     #${ID}[data-steg="3"] .tf-leksjon .tf-rute{display:none;position:absolute;top:calc(100% + 5px);right:0;padding:10px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
     #${ID}[data-steg="3"] .tf-leksjon.tf-apen .tf-rute{display:grid}
     #${ID} .tf-smal{display:none;position:relative;align-items:center;gap:8px;height:56px}
-    #${ID}[data-steg=smal] .tf-smal{display:flex}
+    #${ID}[data-steg=smal] .tf-smal,#${ID}[data-steg=topp] .tf-smal{display:flex}
+    #${ID}[data-steg=topp]{bottom:auto;top:-26px}
+    #${ID}[data-steg=topp] .tf-smal{height:30px}
     #${ID} .tf-smal>button{flex:none;height:30px;padding:0 10px;font-size:14px}
     #${ID} .tf-brikker{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;max-height:56px;overflow:hidden}
     #${ID} .tf-brikke{display:inline-flex;align-items:center;height:25px;padding-left:9px;border-radius:13px;background:#cfe6f3;white-space:nowrap}
     #${ID} .tf-brikke button{height:25px;min-width:24px;padding:0;border:0;border-radius:13px;background:transparent}
     #${ID} .tf-brikker .tf-teller{min-width:0;line-height:25px}
     #${ID} .tf-panel{position:absolute;top:60px;left:0;box-sizing:border-box;width:max-content;padding:10px 14px 14px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
+    #${ID}[data-steg=topp] .tf-brikker{flex-wrap:nowrap}
+    #${ID}[data-steg=topp] .tf-panel{top:36px}
     #${ID} .tf-panel[hidden]{display:none}
     #${ID} .tf-panel .tf-deler{flex-wrap:wrap;width:auto;gap:12px 20px}`;
   document.head.append(stil);
 
   // ---------- Legg menyen mellom «Vurderingsoversikt» og knappene til høyre ----------
-  const LUFT_V = 22, LUFT_H = 14;
+  const LUFT_V = 22, LUFT_H = 14, MINST_SMAL = 330; // under dette får ikke «Filter ▾» + valgene plass på linjen
   linje.append(boks);
   bruk();
   const bredder = ['0', '1', '2', '3'].map((st) => { boks.dataset.steg = st; return Math.ceil(deler.getBoundingClientRect().width); });
@@ -349,14 +354,15 @@
     if (nokkel === sist) return;
     sist = nokkel;
     const i = bredder.findIndex((b) => b <= plass);
-    const steg = i < 0 ? 'smal' : String(i);
-    minBoks.style.left = `${Math.round(fra)}px`;
-    minBoks.style.width = `${Math.max(plass, 90)}px`;
-    panel.style.maxWidth = `${Math.round(l.width - fra)}px`;
+    const steg = i >= 0 ? String(i) : plass >= MINST_SMAL ? 'smal' : 'topp';
+    const topp = steg === 'topp';
+    minBoks.style.left = topp ? '0' : `${Math.round(fra)}px`;
+    minBoks.style.width = topp ? '100%' : `${plass}px`;
+    panel.style.maxWidth = `${Math.round(topp ? l.width : l.width - fra)}px`;
     if (steg === minBoks.dataset.steg) return;
     minBoks.dataset.steg = steg;
     visLeksjoner(false);
-    if (steg === 'smal') panel.append(deler); else { visPanel(false); minBoks.prepend(deler); }
+    if (steg === 'smal' || topp) panel.append(deler); else { visPanel(false); minBoks.prepend(deler); }
   }
   tilpass();
   const maaler = new ResizeObserver(() => { if (minBoks.isConnected) setTimeout(tilpass, 0); else maaler.disconnect(); });
