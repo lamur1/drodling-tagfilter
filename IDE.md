@@ -105,3 +105,12 @@ Filteret leser derfor den lagrede tittelen fra Canvas, aldri teksten som vises i
 **Avklart 24.12:** «Ikke fullført» regnes som besvart og skjules til eleven leverer på nytt – samme praksis som Canvas' eget
 filter «Har ikke-vurderte innleveringer» (31 elever i 571 har bare «Ikke fullført»; Canvas viste 21 elever totalt, så de er ikke med der).
 Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal levere på nytt.
+
+### Utvidelsen «Tagfilter (beta)» 24.12.2026 (`utvidelse/`) – NY FASIT, erstatter 04
+- Egen Chrome-utvidelse, adskilt fra Læringslupa (beslutning: teste i det stille først). Ved utrulling kan den flyttes inn dit.
+- Bare `globalskolen.beta.instructure.com`. Live åpnes ved å legge til adressen i `manifest.json` (to steder) – kun etter prosjektleders ja.
+- `meny.js` (menyen, world MAIN) · `bro.js` (vis/skjul-valget) · `vindu.html/js` (knappen i Chrome). Eneste tillatelse: `storage`. Sender ingenting ut.
+- Skjules menyen, nullstilles spor og leksjon. Gruppe/status blir stående – de vises i Canvas' egne filtre.
+- Ved tre feil gir den opp stille og fjerner menyen.
+- `meny.js` testet i Chrome 159 mot en etterlignet side (20 kontroller). Installert i Chrome mot ekte Canvas: IKKE testet ennå.
+- Installere: chrome://extensions → Utviklermodus → «Last inn upakket» → mappa `utvidelse`. Etter endring: ↻ på kortet + last Canvas på nytt.

@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Tagfilter (beta)",
+  "version": "0.1.0",
+  "description": "Filtermeny i Canvas' vurderingsoversikt: gruppe, status, spor og leksjon. Virker bare i beta.",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://globalskolen.beta.instructure.com/courses/*/gradebook*"
+      ],
+      "exclude_matches": [
+        "https://globalskolen.beta.instructure.com/courses/*/gradebook/speed_grader*"
+      ],
+      "js": [
+        "bro.js"
+      ],
+      "world": "ISOLATED",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://globalskolen.beta.instructure.com/courses/*/gradebook*"
+      ],
+      "exclude_matches": [
+        "https://globalskolen.beta.instructure.com/courses/*/gradebook/speed_grader*"
+      ],
+      "js": [
+        "meny.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "vindu.html",
+    "default_title": "Tagfilter",
+    "default_icon": {
+      "16": "ikoner/ikon16.png",
+      "48": "ikoner/ikon48.png",
+      "128": "ikoner/ikon128.png"
+    }
+  },
+  "icons": {
+    "16": "ikoner/ikon16.png",
+    "48": "ikoner/ikon48.png",
+    "128": "ikoner/ikon128.png"
+  }
+}
