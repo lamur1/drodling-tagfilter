@@ -63,9 +63,16 @@
     if (m) return +m[1];
     return (a.module_ids || []).map((id) => nrForModul[id]).find(Boolean) || null;
   }
-  // Venter på vurdering = levert og ikke (ferdig) vurdert. Fritak og felt uten innlevering teller ikke.
-  const venter = (x) => !!x && !x.excused && (x.workflow_state === 'submitted' || x.workflow_state === 'pending_review'
-    || (!!x.submitted_at && (x.grade_matches_current_submission === false || x.grade == null || x.grade === '')));
+  // Venter på læreren = levert, men ikke satt til «Fullført» (eller gitt poeng) ennå.
+  // Levert på nytt etter vurdering → venter igjen. Fritak og felt uten innlevering teller ikke.
+  // «Ikke fullført» satt av læreren regnes som besvart, til eleven leverer på nytt.
+  function venter(x) {
+    if (!x || x.excused) return false;
+    if (x.submitted_at && x.grade_matches_current_submission === false) return true;
+    if ((x.rawGrade || x.grade) === 'complete') return false;
+    return x.workflow_state === 'submitted' || x.workflow_state === 'pending_review'
+      || (!!x.submitted_at && (x.grade == null || x.grade === ''));
+  }
 
   // ---------- Canvas' egne filtre (gruppe og status) ----------
   const filtre = (g) => g.props.appliedFilters || [];
@@ -165,7 +172,7 @@
   }
   if (settFiltre) {
     deler.append(del('status', 'Status', 1, [
-      knapp('Ikke vurdert', 'Vis bare elever og oppgaver der noe venter på vurdering',
+      knapp('Ikke vurdert', 'Levert, men ikke satt til Fullført ennå',
         () => settFilter('submissions', statusPå(finnTabell()) ? null : IKKE_VURDERT), 'status', '1'),
       teller,
     ]));

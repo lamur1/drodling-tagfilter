@@ -99,3 +99,6 @@ Filteret leser derfor den lagrede tittelen fra Canvas, aldri teksten som vises i
 - Den endelige filen er syntakskontrollert, men selve filen er ikke kjørt i Canvas etter siste retting av «Ikke vurdert»
   (regelen ble testet for seg i samme side).
 - Neste: prøves av prosjektleder i Chrome sammen med Læringslupa. Avklare: Læringslupa eller tema?
+
+**Presisering fra prosjektleder 24.12:** «Ikke vurdert» = levert, men læreren har ikke satt «Fullført» ennå.
+571 har 59 leveringer med «Ikke fullført»; 3 av dem venter fortsatt i Canvas og vises, 56 regnes som besvart og skjules (avklares).
