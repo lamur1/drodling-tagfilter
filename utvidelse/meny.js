@@ -107,14 +107,12 @@
   // Canvas henter elever og innleveringer i puljer (ca. 12 s i et stort fag). Tall før det er ferdig, er feil.
   const ferdigLastet = (g) => g.props.isStudentDataLoaded !== false && g.props.isSubmissionDataLoaded !== false;
 
-  // Oppgavene læreren faktisk kan få se: Canvas' egne regler (upubliserte o.l.), men uten menyens utvalg.
-  function synligeOppgaver(g) {
-    const alle = Object.values(g.assignments);
-    if (typeof g.filterAssignments !== 'function') return alle;
-    const utvalg = g.searchFilteredAssignmentIds;
-    try { g.searchFilteredAssignmentIds = []; return g.filterAssignments(alle); }
-    finally { g.searchFilteredAssignmentIds = utvalg; }
-  }
+  // Oppgavene Canvas ville vist uten menyens utvalg og uten statusfilteret (upubliserte o.l. er ute).
+  // Bruker Canvas' egne delregler; mangler en av dem, hoppes den over.
+  const CANVAS_REGLER = ['SubmissionTypes', 'PublishedStatus', 'SuppressStatus', 'AssignmentGroup', 'GradingPeriod', 'Module', 'StartDate', 'EndDate']
+    .map((n) => `filterAssignmentBy${n}`);
+  const synligeOppgaver = (g) => Object.values(g.assignments)
+    .filter((a) => CANVAS_REGLER.every((n) => typeof g[n] !== 'function' || g[n](a)));
 
   // Per synlig oppgave: spor, leksjon og hvor mange leveringer som venter i de valgte gruppene.
   function oversikt(g) {
@@ -218,7 +216,7 @@
   }
   if (settFiltre) {
     deler.append(del('status', 'Status', 1, [
-      knapp('Ikke vurdert', 'Levert, men ikke satt til Fullført ennå',
+      knapp('Å vurdere', 'Levert, men ikke satt til Fullført ennå',
         () => settFilter('submissions', statusPå(finnTabell()) ? [] : [IKKE_VURDERT]), 'status', '1'),
       teller,
     ]));
@@ -296,18 +294,19 @@
     const kol = g.gradebookGrid.grid.getColumns().filter((k) => k.type === 'assignment').length;
     const rader = g.gradebookGrid.grid.getDataLength();
     const lastet = ferdigLastet(g);
-    const tekst = !lastet ? 'Laster …' : status && (!kol || !rader) ? 'Ingenting venter' : `${kol} oppg. · ${rader} elever`;
-
     // Antall som venter (i valgte grupper), og hvilke knapper som ikke gir treff med det som ellers er valgt.
     const oppgaver = oversikt(g);
     const antall = oppgaver.reduce((n, o) => n + o.venter, 0);
+    const tekst = !lastet ? 'Laster …' : status && (!kol || !rader) ? 'Ingenting å vurdere'
+      : kol >= oppgaver.length ? `Viser alle ${kol} oppg.` : `Viser ${kol} av ${oppgaver.length} oppg.`;
+    if (teller.textContent !== tekst) teller.textContent = tekst;
     const statusKnapp = boks.querySelector('button[data-type=status]');
     if (statusKnapp) {
-      const t = lastet ? `Ikke vurdert · ${antall}` : 'Ikke vurdert';
+      const t = lastet ? `Å vurdere · ${antall}` : 'Å vurdere';
       if (statusKnapp.textContent !== t) {
         statusKnapp.textContent = t;
         const hjelp = lastet ? `${antall} ${antall === 1 ? 'levering' : 'leveringer'} venter: levert, men ikke satt til Fullført ennå` : 'Teller innleveringer …';
-        statusKnapp.title = hjelp; statusKnapp.setAttribute('aria-label', `Ikke vurdert. ${hjelp}`);
+        statusKnapp.title = hjelp; statusKnapp.setAttribute('aria-label', `Å vurdere. ${hjelp}`);
       }
     }
     const aktuelle = status && lastet ? oppgaver.filter((o) => o.venter) : oppgaver;
@@ -322,7 +321,6 @@
       const hjelp = treff ? navn : `${navn} – ingen treff`;
       if (b.title !== hjelp) { b.title = hjelp; b.setAttribute('aria-label', hjelp); }
     });
-    if (teller.textContent !== tekst) teller.textContent = tekst;
 
     if (velgLeksjon) {
       const t = (aktiv.leksjon ? spenn(valgteLeksjoner) : 'Alle') + ' ▾';
@@ -331,7 +329,7 @@
     }
     const tekster = {
       gruppe: aktiv.gruppe && (ekteGrupper.length ? 'Gruppe ' : '') + seksjoner.filter((s) => grupper.includes(String(s.id))).map(kortNavn).join(', '),
-      status: aktiv.status && 'Ikke vurdert',
+      status: aktiv.status && 'Å vurdere',
       spor: aktiv.spor && SPOR.map((s) => { const t = OMRADER.filter(([i]) => valgteMerker.has(s + i)).map(([i]) => i).join(''); return t && s + t; }).filter(Boolean).join(' '),
       leksjon: aktiv.leksjon && `L ${spenn(valgteLeksjoner)}`,
     };
@@ -350,7 +348,7 @@
     #gradebook-toolbar-instui-nav{position:relative}
     #${ID}{--b:28px;--h:26px;--i:34px;--g:20px;--t:128px;--f:13px;position:absolute;bottom:8px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
     #${ID}[data-steg="1"]{--b:26px;--h:25px;--i:30px;--g:15px;--t:118px}
-    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:11px;--t:108px;--f:12px}
+    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:11px;--t:114px;--f:12px}
     #${ID} .tf-deler{display:flex;gap:var(--g);width:max-content}
     #${ID} .tf-del{position:relative}
     #${ID} .tf-topp{display:flex;align-items:center;justify-content:space-between;height:17px;margin-bottom:2px;font-size:12px;color:#586874}

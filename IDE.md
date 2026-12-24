@@ -154,3 +154,9 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 4. Menyen løftet 5 px fra «Elevnavn».
 - Bare oppgaver Canvas viser teller med (`filterAssignments`): 95 av 158 i 571.
 - 39 kontroller på etterlignet side; tellingen kontrollert i beta 571.
+
+### 2026.12.24.0935 – tydeligere tekster
+- «Ikke vurdert · N» → **«Å vurdere · N»** (N ble lest som «ikke levert»). Regelen er uendret: levert, men læreren har ikke satt Fullført.
+- «N oppg. · M elever» → **«Viser N av 95 oppg.»** / «Viser alle 95 oppg.». Antall elever er tatt bort. Ingen treff: «Ingenting å vurdere».
+- «av 95» = oppgavene Canvas viser uten menyens utvalg og uten statusfilteret (kontrollert i beta 571).
+- Læringslupa kobler cellene til elev-ID i raden, ikke radnummer (lest i koden). Kontroll: hover over cellen → SAMME rad blir lysegrønn.
