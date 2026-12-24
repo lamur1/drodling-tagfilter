@@ -136,3 +136,8 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - «Spor» vises bare når minst én oppgave har spor-ikon i tittelen (🔷/🟦 + område). Ellers: Gruppe, Status, Leksjon.
 - «Leksjon» vises bare når kurset har moduler som heter «Leksjon N». «Gruppe» bare når kurset har flere seksjoner.
 - Menyen styres av TITLENE, ikke av om taggene finnes i kurset: finnes taggene uten ikoner i titlene, vises ikke «Spor».
+
+### 2026.12.24.0915 – flere grupper samtidig
+- Hver gruppebokstav slås av og på for seg; ✕ nullstiller alle. Bruker Canvas' eget flervalg (ett seksjonsfilter per gruppe).
+- Er flervalg slått av i Canvas, bytter klikket gruppe i stedet.
+- Canvas-testen i 571: A+B = 57 elever, A+B+C = 101 (testeleven ligger i alle gruppene og telles én gang).

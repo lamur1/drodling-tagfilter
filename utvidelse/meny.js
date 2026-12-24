@@ -86,11 +86,12 @@
   const filtre = (g) => g.props.appliedFilters || [];
   const valgteGrupper = (g) => filtre(g).filter((f) => f.type === 'section').map((f) => String(f.value));
   const statusPå = (g) => filtre(g).some((f) => f.type === 'submissions' && f.value === IKKE_VURDERT);
-  function settFilter(type, verdi) {
+  // verdier = liste; tom liste = filteret av. Flere grupper = ett filter per gruppe, slik Canvas selv gjør det.
+  function settFilter(type, verdier) {
     const g = finnTabell();
     if (!g) return;
     const andre = filtre(g).filter((f) => f.type !== type);
-    settFiltre(verdi === null ? andre : [...andre, { id: `tagfilter-${type}`, type, value: verdi, created_at: new Date().toISOString() }]);
+    settFiltre([...andre, ...verdier.map((v) => ({ id: `tagfilter-${type}-${v}`, type, value: v, created_at: new Date().toISOString() }))]);
     [100, 600, 1500].forEach((ms) => setTimeout(oppdater, ms));
   }
 
@@ -159,8 +160,8 @@
   }
   const veksle = (sett, v) => { sett.has(v) ? sett.delete(v) : sett.add(v); };
   const nullstill = {
-    gruppe: () => settFilter('section', null),
-    status: () => settFilter('submissions', null),
+    gruppe: () => settFilter('section', []),
+    status: () => settFilter('submissions', []),
     spor: () => { valgteMerker.clear(); bruk(); },
     leksjon: () => { valgteLeksjoner.clear(); bruk(); },
   };
@@ -181,15 +182,17 @@
     deler.append(del('gruppe', ekteGrupper.length ? 'Gruppe' : 'Seksjon', Math.ceil(seksjoner.length / 2), seksjoner.map((s) => {
       const id = String(s.id);
       return knapp(kortNavn(s), s.name, () => {
-        const nå = valgteGrupper(finnTabell());
-        settFilter('section', nå.length === 1 && nå[0] === id ? null : id);
+        // Hver bokstav slås av og på for seg. Tillater ikke Canvas flervalg, byttes gruppen i stedet.
+        const g = finnTabell(), nå = valgteGrupper(g);
+        const flere = g.options && g.options.multiselect_gradebook_filters_enabled;
+        settFilter('section', nå.includes(id) ? nå.filter((v) => v !== id) : flere ? [...nå, id] : [id]);
       }, 'gruppe', id);
     })));
   }
   if (settFiltre) {
     deler.append(del('status', 'Status', 1, [
       knapp('Ikke vurdert', 'Levert, men ikke satt til Fullført ennå',
-        () => settFilter('submissions', statusPå(finnTabell()) ? null : IKKE_VURDERT), 'status', '1'),
+        () => settFilter('submissions', statusPå(finnTabell()) ? [] : [IKKE_VURDERT]), 'status', '1'),
       teller,
     ]));
   }
@@ -274,7 +277,7 @@
       velgLeksjon.classList.toggle('tf-valgt', aktiv.leksjon);
     }
     const tekster = {
-      gruppe: aktiv.gruppe && grupper.map((id) => (g.sections[id] || {}).name || id).join(', '),
+      gruppe: aktiv.gruppe && (ekteGrupper.length ? 'Gruppe ' : '') + seksjoner.filter((s) => grupper.includes(String(s.id))).map(kortNavn).join(', '),
       status: aktiv.status && 'Ikke vurdert',
       spor: aktiv.spor && SPOR.map((s) => { const t = OMRADER.filter(([i]) => valgteMerker.has(s + i)).map(([i]) => i).join(''); return t && s + t; }).filter(Boolean).join(' '),
       leksjon: aktiv.leksjon && `L ${spenn(valgteLeksjoner)}`,
