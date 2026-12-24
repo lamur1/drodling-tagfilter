@@ -1,0 +1,90 @@
+# Drodling: tag-filter i vurderingsoversikten
+
+Startet 24.12.2026. Bare ideer – ingenting er bestemt eller bygget.
+
+## Ideen
+Lærerne skal enkelt kunne filtrere vurderingsoversikten på differensieringstagger
+(🔷/🟦 i områdene 👀 Lesing, 📝 Skriving, 📚 Lærestoff, 💬 Muntlig).
+
+## Spørsmål å drodle rundt
+
+### 1. Hva mangler i Canvas' eget filter?
+Læreren kan alt filtrere på difftagger der. Er det for mange klikk, for bare én tag om gangen,
+eller for vanskelig å finne?
+
+- Svar: Man må søke og velge én og én oppgave fra et nedtrekk, og nedtrekket blir høyt og plasskrevende.
+
+### 2. Hva skal filtreres?
+Elevene (radene), oppgavene (kolonnene) eller begge? Velger læreren 🔷 Lesing, kan det være
+nyttig å se bare de elevene og bare de oppgavene.
+
+- Svar: Først oppgavene (kolonnene): vis alle som starter med f.eks. «🔷👀». Elever senere.
+
+### 3. Hvor skal det ligge?
+Som knapper over tabellen (🔷👀 🟦👀 …), eller inne i Læringslupa-kolonnen?
+
+- Svar: En egen boks i det ledige feltet mellom «Vurderingsoversikt ▾» og «Importer». Uten å bruke Canvas' søkefelt.
+
+## Foreløpig forslag (ikke bestemt)
+Knapper over tabellen som filtrerer både elever og oppgaver.
+
+## Må sjekkes
+- [ ] Hva klarer Canvas' eget filter i dag? Flere tagger samtidig? Elever og oppgaver i ett klikk?
+
+## Det vi vet fra før
+- Læringslupa (`lamur1/laeringslupa`) jobber alt i vurderingsoversikten. Funksjonen `hentSpor`
+  i `content.js` henter områder, tagger og medlemmer, og viser elevens spor i hovervinduet.
+  Den filtrerer ikke.
+- Difftag setter spor- og områdeikon først i oppgavetitlene («🔷👀 …»), så oppgavene kan
+  kjennes igjen på tittelen.
+- I låste leksjoner kan en elev ha oppgaver fra et annet spor enn taggen han har nå. Et filter
+  på nåværende tag kan derfor skjule arbeid han faktisk har levert.
+
+## Notater
+
+### 24.12.2026 – ønsker fra prosjektleder
+1. Åtte knapper: 🔷/🟦 × 👀 📝 📚 💬. Dette først.
+2. Deretter: leksjon 1–15 (høst) / 16–30 (vår).
+3. Gjerne også: seksjon, og en knapp for elever med innleveringer som ikke er vurdert.
+
+### Neste steg
+- [x] Kan vi styre Canvas' egen tabell direkte? Ja (beta 571, 24.12.2026).
+
+### Regel: bare de to hardkodede ikonene teller (prosjektleder 24.12.2026)
+Oppgavetitlene har alltid to ikoner: spor + område («🔷👀»). Et eventuelt tredje ikon på skjermen
+er «svevende» (lagt på av den gamle injeksjonen, en utgående funksjon) og skal ignoreres.
+Filteret leser derfor den lagrede tittelen fra Canvas, aldri teksten som vises i kolonneoverskriften.
+
+### Funn og prøveversjon 24.12.2026 (beta 571)
+- `02_knapper.js` = prøveversjon med åtte knapper. Limes inn i konsollen. Virker for alle åtte merkene,
+  flere kan velges samtidig, «Vis alle» nullstiller. Ingen skrivekall til Canvas.
+- Metode: finn Canvas' tabellobjekt via React, og kall `onFilterToAssignments([oppgave-ID-er])` –
+  samme funksjon som søkefeltet «Oppgavenavn» bruker. Tom liste = vis alle.
+- Virker sammen med Canvas' egne filtre (seksjon osv.). Søkefeltet «Oppgavenavn» bruker samme plass:
+  det som brukes sist, gjelder.
+- Tabellobjektet er internt i Canvas og kan endres uten varsel. Da må knappene feile stille.
+- I Chrome-utvidelse må denne delen kjøre i sidens egen verden (`"world": "MAIN"`); i tema-JS går det direkte.
+- Beta-kurs 759 finnes ikke lenger. 726 finnes og kan brukes til test.
+
+### Åpent
+- [ ] Skal knappene bo i Læringslupa eller i temaet (gs-difftag)?
+- [ ] Skal elevene også filtreres på taggen (radene)?
+- [ ] Leksjon 1–15 / 16–30, seksjon, «ikke vurdert».
+
+### Tabellboks 24.12.2026 (`03_tabell.js`, testet i beta 571)
+- To rader (🔷 / 🟦), fire kolonner (👀📝📚💬). Klikk på 🔷 eller 🟦 = hele raden.
+- Leksjon: leses fra kursets moduler «Leksjon N» (1–15 eller 16–30 kommer av seg selv). En oppgaves
+  leksjon = «L N» i tittelen, ellers modulen. Tittel og modul var enige i alle 98 oppgaver der begge fantes;
+  12 av 158 oppgaver har ingen av delene og vises bare når ingen leksjon er valgt.
+- Seksjon: slår Canvas' EGET seksjonsfilter av/på. A 33, B 25, C 45, D 30 elever, 0 feil og 0 manglende.
+  Canvas lagrer valget som lærerens egen visningsinnstilling (PUT gradebook_settings), som ved vanlig bruk.
+- Spor + leksjon gir ingen skrivekall.
+- Smal skjerm (< 1200 px): boksen legger seg på egen linje under. Sett på 1100 og 800 px.
+- Neste: «ikke vurdert»-knapp. Canvas har et eget innleveringsfilter som trolig kan brukes på samme måte.
+
+### STATUS – her slapp vi 24.12.2026
+- Fasit: `03_tabell.js` (spor, leksjon, seksjon). `01_sjekk.js` og `02_knapper.js` er tidligere steg.
+- Testet i beta 571, bortsett fra den siste finpussen (tellerne oppdateres hvert 2. sekund) – ikke kjørt i Canvas ennå.
+- Ikke testet: Chrome sammen med Læringslupa, kurs med leksjon 16–30, lærer uten adminrettigheter.
+- Neste: knapp for «ikke vurdert». Forslag: vis bare elever OG oppgaver der noe venter (avventer svar).
+- Åpent: Læringslupa eller temaet? Skal radene også filtreres på elevens tagg?
