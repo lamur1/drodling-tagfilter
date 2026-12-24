@@ -102,3 +102,6 @@ Filteret leser derfor den lagrede tittelen fra Canvas, aldri teksten som vises i
 
 **Presisering fra prosjektleder 24.12:** «Ikke vurdert» = levert, men læreren har ikke satt «Fullført» ennå.
 571 har 59 leveringer med «Ikke fullført»; 3 av dem venter fortsatt i Canvas og vises, 56 regnes som besvart og skjules (avklares).
+**Avklart 24.12:** «Ikke fullført» regnes som besvart og skjules til eleven leverer på nytt – samme praksis som Canvas' eget
+filter «Har ikke-vurderte innleveringer» (31 elever i 571 har bare «Ikke fullført»; Canvas viste 21 elever totalt, så de er ikke med der).
+Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal levere på nytt.
