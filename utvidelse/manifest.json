@@ -1,17 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Tagfilter (beta)",
-  "version": "2026.12.24.0935",
-  "description": "Filtermeny i Canvas' vurderingsoversikt: gruppe, status, spor og leksjon. Virker bare i beta.",
+  "name": "Tagfilter",
+  "version": "2026.12.24.0937",
+  "description": "Filtermeny i Canvas' vurderingsoversikt: gruppe, status, spor og leksjon.",
   "permissions": [
     "storage"
   ],
   "content_scripts": [
     {
       "matches": [
+        "https://globalskolen.instructure.com/courses/*/gradebook*",
         "https://globalskolen.beta.instructure.com/courses/*/gradebook*"
       ],
       "exclude_matches": [
+        "https://globalskolen.instructure.com/courses/*/gradebook/speed_grader*",
         "https://globalskolen.beta.instructure.com/courses/*/gradebook/speed_grader*"
       ],
       "js": [
@@ -22,9 +24,11 @@
     },
     {
       "matches": [
+        "https://globalskolen.instructure.com/courses/*/gradebook*",
         "https://globalskolen.beta.instructure.com/courses/*/gradebook*"
       ],
       "exclude_matches": [
+        "https://globalskolen.instructure.com/courses/*/gradebook/speed_grader*",
         "https://globalskolen.beta.instructure.com/courses/*/gradebook/speed_grader*"
       ],
       "js": [

@@ -160,3 +160,7 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - «N oppg. · M elever» → **«Viser N av 95 oppg.»** / «Viser alle 95 oppg.». Antall elever er tatt bort. Ingen treff: «Ingenting å vurdere».
 - «av 95» = oppgavene Canvas viser uten menyens utvalg og uten statusfilteret (kontrollert i beta 571).
 - Læringslupa kobler cellene til elev-ID i raden, ikke radnummer (lest i koden). Kontroll: hover over cellen → SAMME rad blir lysegrønn.
+
+### 2026.12.24.0937 – også i LIVE
+- Prosjektleder ba 24.12.2026 om at utvidelsen skal gjelde generelt: globalskolen.instructure.com + beta. Navnet er nå «Tagfilter».
+- Fortsatt bare installert hos prosjektleder. SpeedGrader er unntatt.
