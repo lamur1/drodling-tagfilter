@@ -62,6 +62,8 @@
     const m = (tittel || '').replace(/\uFE0F/g, '').match(/^\s*(🔷|🟦)\s*(👀|📝|📚|💬)/u);
     return m ? m[1] + m[2] : null;
   };
+  // Fag uten difftag: ingen oppgaver har spor-ikon i tittelen → «Spor» vises ikke i menyen.
+  const harSpor = (g) => Object.values(g.assignments || {}).some((a) => merke(a.name));
   const moduler = (g) => (g.props.modules && g.props.modules.length ? g.props.modules : (g.state && g.state.modules) || []);
   const modulNr = (navn) => { const m = (navn || '').match(/^\s*Leksjon\s*(\d+)\b/i); return m ? +m[1] : null; };
   function leksjon(a, nrForModul) {
@@ -128,6 +130,7 @@
   }
 
   // ---------- Bygg menyen. Returnerer false når siden ikke er klar ennå. ----------
+  let bygdMedSpor = false;
   let boks = null, oppdater = () => {}, tilpassNå = () => {}, settFiltre = null;
   function bygg() {
   const g0 = document.querySelector('#gradebook_grid') && finnTabell();
@@ -137,6 +140,8 @@
   document.getElementById(ID + '-stil')?.remove();
 
   settFiltre = finnSettFiltre();
+  bygdMedSpor = harSpor(g0);
+  if (!bygdMedSpor) valgteMerker.clear();
   const leksjoner = [...new Set(moduler(g0).map((m) => modulNr(m.name)).filter(Boolean))].sort((a, b) => a - b);
   const alleSeksjoner = Object.values(g0.sections || {});
   const ekteGrupper = alleSeksjoner.filter((s) => /^\s*gruppe\b/i.test(s.name));
@@ -188,7 +193,7 @@
       teller,
     ]));
   }
-  deler.append(del('spor', 'Spor', 5, SPOR.flatMap((s) => [
+  if (bygdMedSpor) deler.append(del('spor', 'Spor', 5, SPOR.flatMap((s) => [
     knapp(s, `Hele raden: alle ${s}-oppgaver`, () => {
       const rad = OMRADER.map(([i]) => s + i);
       const på = rad.every((m) => valgteMerker.has(m));
@@ -373,7 +378,9 @@
     if (feil >= 3) return; // Canvas er trolig endret: gi opp stille
     try {
       if (!skalVises()) { if (boks) fjern(); return; }
-      if (boks && boks.isConnected) { oppdater(); tilpassNå(); }
+      const g = boks && boks.isConnected && finnTabell();
+      // Bygg på nytt hvis oppgavene med spor-ikon først kom til (eller forsvant) etter at menyen ble laget.
+      if (g && harSpor(g) === bygdMedSpor) { oppdater(); tilpassNå(); }
       else bygg();
     } catch (e) {
       feil++;

@@ -131,3 +131,8 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 ### Versjonsnummer
 - Fast form fra 24.12.2026: dato og klokkeslett, ÅÅÅÅ.MM.DD.TTMM (som Læringslupa). Settes på nytt ved hver endring i `utvidelse/`.
 - 0.2.1 → 2026.12.24.0909 (samme innhold).
+
+### 2026.12.24.0910 – fag uten difftag
+- «Spor» vises bare når minst én oppgave har spor-ikon i tittelen (🔷/🟦 + område). Ellers: Gruppe, Status, Leksjon.
+- «Leksjon» vises bare når kurset har moduler som heter «Leksjon N». «Gruppe» bare når kurset har flere seksjoner.
+- Menyen styres av TITLENE, ikke av om taggene finnes i kurset: finnes taggene uten ikoner i titlene, vises ikke «Spor».
