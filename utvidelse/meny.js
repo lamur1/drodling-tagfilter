@@ -1,8 +1,10 @@
 // meny.js – Tagfilter i Canvas' vurderingsoversikt.
 // Kjører i sidens egen verden (world: MAIN), for bare der kan vi nå Canvas' tabell.
 // Rekkefølge: Gruppe → Status → Spor → Leksjon, med egen ✕ (nullstill) for hver del.
-// Tre utgaver etter hvor mye plass menyen faktisk har:
-//   inne  = ved siden av «Vurderingsoversikt»   linje = på egen linje   smal = «Filter ▾» + valgene
+// Menyen ligger ALLTID mellom «Vurderingsoversikt» og knappene til høyre (Importer), og flyter fritt:
+// den skyver aldri på resten av siden. Blir det trangere, velges neste trinn (data-steg):
+//   0 full størrelse → 1 litt tettere → 2 minste størrelse (24 px, må kunne treffes)
+//   → 3 leksjonene bak en knapp → smal: «Filter ▾» + det som er valgt
 // Spor og leksjon endrer bare visningen i nettleseren. Gruppe og status slår Canvas' egne
 // filtre av og på (Canvas husker valget, som når læreren velger det selv).
 // Sender ingenting ut. Finner den ikke det den trenger, vises ingenting og siden får være i fred.
@@ -195,8 +197,12 @@
     ...OMRADER.map(([i, navn]) => knapp(i, `${s}${i} ${navn}`, () => { veksle(valgteMerker, s + i); bruk(); }, 'merke', s + i)),
   ])));
   if (leksjoner.length) {
-    deler.append(del('leksjon', 'Leksjon', Math.ceil(leksjoner.length / 2), leksjoner.map((n) =>
-      knapp(String(n), `Leksjon ${n}`, () => { veksle(valgteLeksjoner, n); bruk(); }, 'leksjon', n))));
+    const d = del('leksjon', 'Leksjon', Math.ceil(leksjoner.length / 2), leksjoner.map((n) =>
+      knapp(String(n), `Leksjon ${n}`, () => { veksle(valgteLeksjoner, n); bruk(); }, 'leksjon', n)));
+    const velg = knapp('Alle ▾', 'Velg leksjon', null);
+    velg.classList.add('tf-velg'); velg.setAttribute('aria-expanded', 'false');
+    d.insertBefore(velg, d.lastElementChild); // vises bare når det er trangt
+    deler.append(d);
   }
 
   // Smal utgave: «Filter ▾» + valgene. Panelet legger seg OPPÅ siden, så ingenting hopper.
@@ -213,10 +219,20 @@
   }
   boks = el('div', '', deler, smal);
   const minBoks = boks;
+  const velgLeksjon = deler.querySelector('.tf-velg');
+  const visLeksjoner = (vis) => {
+    if (!velgLeksjon) return;
+    velgLeksjon.parentElement.classList.toggle('tf-apen', vis);
+    velgLeksjon.setAttribute('aria-expanded', vis);
+  };
+  if (velgLeksjon) velgLeksjon.onclick = () => visLeksjoner(!velgLeksjon.parentElement.classList.contains('tf-apen'));
   boks.id = ID;
   boks.setAttribute('role', 'group'); boks.setAttribute('aria-label', 'Filtrer vurderingsoversikten');
-  boks.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { visPanel(false); åpne.focus(); } });
-  const klikkUtenfor = (e) => { if (!minBoks.isConnected) document.removeEventListener('click', klikkUtenfor, true); else if (!panel.hidden && !minBoks.contains(e.target)) visPanel(false); };
+  boks.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; visLeksjoner(false); if (!panel.hidden) { visPanel(false); åpne.focus(); } });
+  const klikkUtenfor = (e) => { if (!minBoks.isConnected) document.removeEventListener('click', klikkUtenfor, true); else {
+    if (!panel.hidden && !minBoks.contains(e.target)) visPanel(false);
+    if (velgLeksjon && !velgLeksjon.parentElement.contains(e.target)) visLeksjoner(false);
+  } };
   document.addEventListener('click', klikkUtenfor, true);
 
   // ---------- Vis hva som er valgt ----------
@@ -246,6 +262,11 @@
     const tekst = status && (!kol || !rader) ? 'Ingenting venter' : `${kol} oppg. · ${rader} elever`;
     if (teller.textContent !== tekst) teller.textContent = tekst;
 
+    if (velgLeksjon) {
+      const t = (aktiv.leksjon ? spenn(valgteLeksjoner) : 'Alle') + ' ▾';
+      if (velgLeksjon.textContent !== t) velgLeksjon.textContent = t;
+      velgLeksjon.classList.toggle('tf-valgt', aktiv.leksjon);
+    }
     const tekster = {
       gruppe: aktiv.gruppe && grupper.map((id) => (g.sections[id] || {}).name || id).join(', '),
       status: aktiv.status && 'Ikke vurdert',
@@ -264,59 +285,70 @@
   const stil = el('style');
   stil.id = ID + '-stil';
   stil.textContent = `
-    #${ID}{min-width:0;font:13px/1 Lato,sans-serif;color:#2d3b45}
-    #${ID}[data-modus=inne]{margin:0 16px 0 24px;flex:1 1 auto}
-    #${ID}[data-modus=linje],#${ID}[data-modus=smal]{order:9;flex:0 0 100%;margin:10px 0 6px}
-    #gradebook-toolbar-instui-nav.tf-bryt{flex-wrap:wrap;height:auto}
-    #${ID} .tf-deler{display:flex;gap:20px;width:max-content}
-    #${ID} .tf-topp{display:flex;align-items:center;justify-content:space-between;height:20px;margin-bottom:2px;font-size:12px;color:#586874}
-    #${ID} .tf-rute{display:grid;gap:3px;grid-auto-rows:26px;justify-content:start}
-    #${ID} button{box-sizing:border-box;height:26px;min-width:28px;padding:0 5px;margin:0;border:1px solid #c7cdd1;border-radius:5px;background:#fff;color:#2d3b45;font:inherit;cursor:pointer;white-space:nowrap}
+    #gradebook-toolbar-instui-nav{position:relative}
+    #${ID}{--b:28px;--h:26px;--i:34px;--g:20px;--t:128px;--f:13px;position:absolute;bottom:3px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
+    #${ID}[data-steg="1"]{--b:26px;--h:25px;--i:30px;--g:15px;--t:118px}
+    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:11px;--t:108px;--f:12px}
+    #${ID} .tf-deler{display:flex;gap:var(--g);width:max-content}
+    #${ID} .tf-del{position:relative}
+    #${ID} .tf-topp{display:flex;align-items:center;justify-content:space-between;height:17px;margin-bottom:2px;font-size:12px;color:#586874}
+    #${ID} .tf-rute{display:grid;gap:3px;grid-auto-rows:var(--h);justify-content:start}
+    #${ID} button{box-sizing:border-box;height:var(--h);min-width:var(--b);padding:0 3px;margin:0;border:1px solid #c7cdd1;border-radius:5px;background:#fff;color:#2d3b45;font:inherit;cursor:pointer;white-space:nowrap}
     #${ID} button:hover{background:#f0f7fb}
     #${ID} button:focus-visible{outline:2px solid #0770a3;outline-offset:1px}
-    #${ID} button[aria-pressed=true]{background:#cfe6f3;border-color:#0770a3;box-shadow:inset 0 0 0 1px #0770a3}
-    #${ID} .tf-spor .tf-rute button{font-size:15px;min-width:34px}
+    #${ID} button[aria-pressed=true],#${ID} .tf-valgt{background:#cfe6f3;border-color:#0770a3;box-shadow:inset 0 0 0 1px #0770a3}
+    #${ID} .tf-spor .tf-rute button{font-size:15px;min-width:var(--i)}
     #${ID} button[data-type=rad]:not([aria-pressed=true]){border-color:transparent;background:transparent}
     #${ID} button[data-type=rad]:hover{background:#f0f7fb}
-    #${ID} .tf-status .tf-rute button{padding:0 10px}
-    #${ID} .tf-x{height:20px;min-width:22px;padding:0;border:0;background:transparent;color:#0770a3;visibility:hidden}
-    #${ID} .tf-teller{min-width:128px;line-height:26px;font-size:12px;color:#586874;white-space:nowrap}
-    #${ID} .tf-smal{display:none;position:relative;align-items:flex-start;gap:8px}
-    #${ID}[data-modus=smal] .tf-smal{display:flex}
-    #${ID} .tf-smal>button{height:30px;padding:0 10px;font-size:14px}
-    #${ID} .tf-brikker{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px}
-    #${ID} .tf-brikke{display:inline-flex;align-items:center;height:26px;padding-left:10px;border-radius:13px;background:#cfe6f3;white-space:nowrap}
-    #${ID} .tf-brikke button{height:26px;min-width:26px;padding:0;border:0;border-radius:13px;background:transparent}
-    #${ID} .tf-panel{position:absolute;top:36px;left:0;z-index:50;box-sizing:border-box;max-width:100%;padding:10px 14px 14px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
+    #${ID} .tf-x{height:17px;min-width:22px;padding:0;border:0;background:transparent;color:#0770a3;visibility:hidden}
+    #${ID} .tf-teller{min-width:var(--t);line-height:var(--h);font-size:12px;color:#586874;white-space:nowrap}
+    #${ID}[data-steg="2"] .tf-teller,#${ID}[data-steg="3"] .tf-teller{font-size:11px}
+    #${ID} .tf-velg{display:none;width:74px;overflow:hidden;text-overflow:ellipsis}
+    #${ID}[data-steg="3"] .tf-velg{display:block}
+    #${ID}[data-steg="3"] .tf-leksjon .tf-rute{display:none;position:absolute;top:calc(100% + 5px);right:0;padding:10px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
+    #${ID}[data-steg="3"] .tf-leksjon.tf-apen .tf-rute{display:grid}
+    #${ID} .tf-smal{display:none;position:relative;align-items:center;gap:8px;height:56px}
+    #${ID}[data-steg=smal] .tf-smal{display:flex}
+    #${ID} .tf-smal>button{flex:none;height:30px;padding:0 10px;font-size:14px}
+    #${ID} .tf-brikker{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;max-height:56px;overflow:hidden}
+    #${ID} .tf-brikke{display:inline-flex;align-items:center;height:25px;padding-left:9px;border-radius:13px;background:#cfe6f3;white-space:nowrap}
+    #${ID} .tf-brikke button{height:25px;min-width:24px;padding:0;border:0;border-radius:13px;background:transparent}
+    #${ID} .tf-brikker .tf-teller{min-width:0;line-height:25px}
+    #${ID} .tf-panel{position:absolute;top:60px;left:0;box-sizing:border-box;width:max-content;padding:10px 14px 14px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
     #${ID} .tf-panel[hidden]{display:none}
     #${ID} .tf-panel .tf-deler{flex-wrap:wrap;width:auto;gap:12px 20px}`;
   document.head.append(stil);
 
-  // ---------- Velg utgave etter plassen menyen faktisk har ----------
-  const tilHoyre = document.getElementById('gradebook-actions');
-  linje.insertBefore(boks, tilHoyre && tilHoyre.parentElement === linje ? tilHoyre : null);
-  let trenger = 0, sisteBredde = -1;
-  function tilpass() {
-    const bredde = linje.clientWidth;
-    if (!minBoks.isConnected || !bredde || bredde === sisteBredde) return;
-    sisteBredde = bredde;
-    const naboer = [...linje.children].filter((n) => n !== boks);
-    // Naboenes innhold, ikke boksene deres – de kan være strukket ut.
-    const naboBredde = naboer.reduce((sum, n) => {
-      const r = [...n.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((x) => x.width);
-      return sum + (r.length ? Math.max(...r.map((x) => x.right)) - Math.min(...r.map((x) => x.left)) : 0);
-    }, 0);
-    const modus = trenger + naboBredde + 80 <= bredde ? 'inne' : trenger <= bredde ? 'linje' : 'smal';
-    if (modus === boks.dataset.modus) return;
-    boks.dataset.modus = modus;
-    linje.classList.toggle('tf-bryt', modus !== 'inne');
-    if (modus === 'smal') panel.append(deler); else { visPanel(false); boks.prepend(deler); }
-    window.dispatchEvent(new Event('resize')); // Canvas regner ut tabellhøyden på nytt
-  }
-  boks.dataset.modus = 'linje';
+  // ---------- Legg menyen mellom «Vurderingsoversikt» og knappene til høyre ----------
+  const LUFT_V = 22, LUFT_H = 14;
+  linje.append(boks);
   bruk();
-  trenger = Math.ceil(deler.getBoundingClientRect().width);
-  boks.dataset.modus = '';
+  const bredder = ['0', '1', '2', '3'].map((st) => { boks.dataset.steg = st; return Math.ceil(deler.getBoundingClientRect().width); });
+  // Ytterkanten av knappene, ikke av boksene rundt – de kan være strukket ut.
+  const kanter = (n) => {
+    const k = n ? [...n.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((x) => x.width) : [];
+    return k.length ? { v: Math.min(...k.map((x) => x.left)), h: Math.max(...k.map((x) => x.right)) } : null;
+  };
+  let sist = '';
+  function tilpass() {
+    const l = linje.getBoundingClientRect();
+    if (!minBoks.isConnected || !l.width) return;
+    const venstre = kanter(linje.querySelector('.gradebook-menus')), hoyre = kanter(document.getElementById('gradebook-actions'));
+    const fra = (venstre ? venstre.h - l.left : 0) + LUFT_V;
+    const plass = Math.floor((hoyre ? hoyre.v - l.left : l.width) - LUFT_H - fra);
+    const nokkel = `${Math.round(fra)}|${plass}|${Math.round(l.width)}`;
+    if (nokkel === sist) return;
+    sist = nokkel;
+    const i = bredder.findIndex((b) => b <= plass);
+    const steg = i < 0 ? 'smal' : String(i);
+    minBoks.style.left = `${Math.round(fra)}px`;
+    minBoks.style.width = `${Math.max(plass, 90)}px`;
+    panel.style.maxWidth = `${Math.round(l.width - fra)}px`;
+    if (steg === minBoks.dataset.steg) return;
+    minBoks.dataset.steg = steg;
+    visLeksjoner(false);
+    if (steg === 'smal') panel.append(deler); else { visPanel(false); minBoks.prepend(deler); }
+  }
   tilpass();
   const maaler = new ResizeObserver(() => { if (minBoks.isConnected) setTimeout(tilpass, 0); else maaler.disconnect(); });
   maaler.observe(linje);
@@ -332,7 +364,6 @@
     haddeValg = false;
     document.getElementById(ID)?.remove();
     document.getElementById(ID + '-stil')?.remove();
-    document.getElementById('gradebook-toolbar-instui-nav')?.classList.remove('tf-bryt');
     boks = null;
   }
   const skalVises = () => document.documentElement.dataset.tagfilter === 'vis'; // settes av bro.js
@@ -340,7 +371,7 @@
   function puls() {
     if (feil >= 3) return; // Canvas er trolig endret: gi opp stille
     try {
-      if (!skalVises()) { if (boks) { fjern(); window.dispatchEvent(new Event('resize')); } return; }
+      if (!skalVises()) { if (boks) fjern(); return; }
       if (boks && boks.isConnected) { oppdater(); tilpassNå(); }
       else bygg();
     } catch (e) {

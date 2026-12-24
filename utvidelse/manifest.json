@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tagfilter (beta)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Filtermeny i Canvas' vurderingsoversikt: gruppe, status, spor og leksjon. Virker bare i beta.",
   "permissions": [
     "storage"

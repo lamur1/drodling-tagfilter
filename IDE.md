@@ -114,3 +114,10 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Ved tre feil gir den opp stille og fjerner menyen.
 - `meny.js` testet i Chrome 159 mot en etterlignet side (20 kontroller). Installert i Chrome mot ekte Canvas: IKKE testet ennå.
 - Installere: chrome://extensions → Utviklermodus → «Last inn upakket» → mappa `utvidelse`. Etter endring: ↻ på kortet + last Canvas på nytt.
+
+### Plassering, versjon 0.2.0 (24.12.2026)
+- Krav fra prosjektleder: menyen står ALLTID mellom «Vurderingsoversikt» og «Importer» og skyver aldri siden nedover.
+- Løsning: flyter fritt (position:absolute) i verktøylinjen og bruker de 36 px ledige pikslene over den.
+- Trinn etter plass (bredde menyen trenger): full 677 → tettere 616 → minst 563 (24 px knapper, grensen for å treffe) →
+  leksjoner bak knapp 424 → «Filter ▾» + valgene. Aldri mindre enn 24 px.
+- Prosjektleder har installert utvidelsen i Chrome (0.1.0 virket og viste menyen i beta).
