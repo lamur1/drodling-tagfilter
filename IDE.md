@@ -164,3 +164,10 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 ### 2026.12.24.0937 – også i LIVE
 - Prosjektleder ba 24.12.2026 om at utvidelsen skal gjelde generelt: globalskolen.instructure.com + beta. Navnet er nå «Tagfilter».
 - Fortsatt bare installert hos prosjektleder. SpeedGrader er unntatt.
+
+### 2026.12.25.0913 – oppgavegruppe
+- Ny del til høyre for Leksjon: nedtrekk med lærernes egne oppgavegrupper (siden «Oppgaver»). Flere kan velges, tallet viser antall oppgaver.
+- Spor-ikonet foran gruppenavnet tas bort, og like navn slås sammen: 12 grupper i 571 → 5 (Innleveringsoppgave 49, Selvrettende 27, Høytlesing 12, Oppgaver 5, Imported Assignments 2 = 95).
+- Tomme grupper og grupper med bare upubliserte oppgaver vises ikke. Bare én gruppe i faget → delen vises ikke.
+- Breddene er nå 825/743/688/549 px; under det «Filter ▾».
+- Testsiden ligger nå i `test/` (oppdiktede elever): `test/kjor.sh`. 51 kontroller.

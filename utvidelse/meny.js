@@ -1,6 +1,6 @@
 // meny.js – Tagfilter i Canvas' vurderingsoversikt.
 // Kjører i sidens egen verden (world: MAIN), for bare der kan vi nå Canvas' tabell.
-// Rekkefølge: Gruppe → Status → Spor → Leksjon, med egen ✕ (nullstill) for hver del.
+// Rekkefølge: Gruppe → Status → Spor → Leksjon → Oppgavegruppe, med egen ✕ (nullstill) for hver del.
 // Menyen ligger ALLTID mellom «Vurderingsoversikt» og knappene til høyre (Importer), og flyter fritt:
 // den skyver aldri på resten av siden. Blir det trangere, velges neste trinn (data-steg):
 //   0 full størrelse → 1 litt tettere → 2 minste størrelse (24 px, må kunne treffes)
@@ -17,6 +17,7 @@
   const IKKE_VURDERT = 'has-ungraded-submissions'; // Canvas' eget navn på filteret
   const valgteMerker = new Set();
   const valgteLeksjoner = new Set();
+  const valgteOppgrupper = new Set(); // nøkler fra oppgruppe()
   let haddeValg = false;   // har menyen selv valgt ut oppgaver? Da må den også rydde etter seg.
 
   // ---------- Canvas' egen tabell (ligger inne i React; letes opp på nytt hvis den er byttet ut) ----------
@@ -72,6 +73,28 @@
     if (m) return +m[1];
     return (a.module_ids || []).map((id) => nrForModul[id]).find(Boolean) || null;
   }
+  // Oppgavegruppe = lærernes egen inndeling på siden «Oppgaver». Spor-ikonet foran navnet tas bort, og grupper
+  // med samme navn slås sammen («🔷 Selvrettende» + «🟦 Selvrettende» + «Selvrettende»). Sporet velges i «Spor».
+  function oppgruppe(g, a) {
+    const gr = (g.assignmentGroups || {})[a.assignment_group_id];
+    if (!gr || !gr.name) return null;
+    const navn = gr.name.replace(/\uFE0F/g, '').replace(/^[\s🔷🔹🔵🟦]+/u, '').trim() || gr.name.trim();
+    return { nokkel: navn.toLowerCase(), navn, plass: gr.position || 0 };
+  }
+  // Bare grupper med oppgaver læreren kan se. Tomme grupper og grupper med bare upubliserte oppgaver er ute.
+  function oppgruppeListe(g) {
+    const ut = new Map();
+    Object.values(g.assignments || {})
+      .filter((a) => ['SubmissionTypes', 'PublishedStatus', 'SuppressStatus'].every((n) => typeof g[`filterAssignmentBy${n}`] !== 'function' || g[`filterAssignmentBy${n}`](a)))
+      .forEach((a) => {
+        const o = oppgruppe(g, a);
+        if (o && (!ut.has(o.nokkel) || o.plass < ut.get(o.nokkel).plass)) ut.set(o.nokkel, o);
+      });
+    return [...ut.values()].sort((a, b) => a.plass - b.plass);
+  }
+  // Endres denne, må menyen bygges på nytt (oppgavene kom til etter at menyen ble laget).
+  const signatur = (g) => `${harSpor(g)}|${oppgruppeListe(g).map((o) => o.nokkel).join('|')}`;
+
   // Venter på læreren = levert, men ikke satt til «Fullført» (eller gitt poeng) ennå.
   // Levert på nytt etter vurdering → venter igjen. Fritak og felt uten innlevering teller ikke.
   // «Ikke fullført» satt av læreren regnes som besvart, til eleven leverer på nytt.
@@ -124,6 +147,7 @@
     return synligeOppgaver(g).map((a) => ({
       merke: merke(a.name),
       leksjon: leksjon(a, nr),
+      oppgruppe: (oppgruppe(g, a) || {}).nokkel,
       venter: elever.reduce((n, s) => n + (venter(g.submissionStateMap.getSubmission(s.id, a.id)) ? 1 : 0), 0),
     }));
   }
@@ -136,7 +160,7 @@
     sisteFilter = filterNokkel(g);
     const grupper = valgteGrupper(g);
     const sjekkVenter = statusPå(g) && g.props.isSubmissionDataLoaded; // aldri på halvlastede data
-    if (!valgteMerker.size && !valgteLeksjoner.size && !sjekkVenter) {
+    if (!valgteMerker.size && !valgteLeksjoner.size && !valgteOppgrupper.size && !sjekkVenter) {
       // Ikke rør Canvas' eget oppgavesøk hvis menyen ikke har valgt noe.
       if (haddeValg) g.onFilterToAssignments([]);
       haddeValg = false;
@@ -147,6 +171,7 @@
       const treff = Object.values(g.assignments)
         .filter((a) => !valgteMerker.size || valgteMerker.has(merke(a.name)))
         .filter((a) => !valgteLeksjoner.size || valgteLeksjoner.has(leksjon(a, nr)))
+        .filter((a) => !valgteOppgrupper.size || valgteOppgrupper.has((oppgruppe(g, a) || {}).nokkel))
         .filter((a) => !sjekkVenter || noenVenter(g, a, grupper))
         .map((a) => a.id);
       // Tom liste betyr «vis alle» for Canvas – send en ID som ikke finnes når ingen passer.
@@ -156,7 +181,7 @@
   }
 
   // ---------- Bygg menyen. Returnerer false når siden ikke er klar ennå. ----------
-  let bygdMedSpor = false;
+  let bygdMed = '';
   let boks = null, oppdater = () => {}, tilpassNå = () => {}, settFiltre = null;
   function bygg() {
   const g0 = document.querySelector('#gradebook_grid') && finnTabell();
@@ -166,7 +191,10 @@
   document.getElementById(ID + '-stil')?.remove();
 
   settFiltre = finnSettFiltre();
-  bygdMedSpor = harSpor(g0);
+  bygdMed = signatur(g0);
+  const bygdMedSpor = harSpor(g0);
+  const oppgrupper = oppgruppeListe(g0);
+  [...valgteOppgrupper].forEach((k) => { if (!oppgrupper.some((o) => o.nokkel === k)) valgteOppgrupper.delete(k); });
   if (!bygdMedSpor) valgteMerker.clear();
   const leksjoner = [...new Set(moduler(g0).map((m) => modulNr(m.name)).filter(Boolean))].sort((a, b) => a - b);
   const alleSeksjoner = Object.values(g0.sections || {});
@@ -189,6 +217,7 @@
     status: () => settFilter('submissions', []),
     spor: () => { valgteMerker.clear(); bruk(); },
     leksjon: () => { valgteLeksjoner.clear(); bruk(); },
+    oppgavegruppe: () => { valgteOppgrupper.clear(); bruk(); },
   };
   function del(nokkel, navn, kolonner, barn) {
     const x = knapp('✕', `Nullstill ${navn.toLowerCase()}`, nullstill[nokkel]);
@@ -200,6 +229,17 @@
     return d;
   }
 
+  // Nedtrekk: en knapp som åpner innholdet i en del oppå siden. Bare ett er åpent om gangen.
+  const nedtrekk = [];
+  function visNedtrekk(d) {
+    nedtrekk.forEach((n) => { n.classList.toggle('tf-apen', n === d); n.querySelector('.tf-velg').setAttribute('aria-expanded', n === d); });
+  }
+  function lagNedtrekk(d, hjelp) {
+    const b = knapp('Alle ▾', hjelp, () => visNedtrekk(d.classList.contains('tf-apen') ? null : d));
+    b.classList.add('tf-velg'); b.setAttribute('aria-expanded', 'false');
+    d.insertBefore(b, d.lastElementChild);
+    nedtrekk.push(d);
+  }
   const teller = el('span', 'tf-teller');
   teller.setAttribute('role', 'status');
   const deler = el('div', 'tf-deler');
@@ -233,9 +273,16 @@
   if (leksjoner.length) {
     const d = del('leksjon', 'Leksjon', Math.ceil(leksjoner.length / 2), leksjoner.map((n) =>
       knapp(String(n), `Leksjon ${n}`, () => { veksle(valgteLeksjoner, n); bruk(); }, 'leksjon', n)));
-    const velg = knapp('Alle ▾', 'Velg leksjon', null);
-    velg.classList.add('tf-velg'); velg.setAttribute('aria-expanded', 'false');
-    d.insertBefore(velg, d.lastElementChild); // vises bare når det er trangt
+    lagNedtrekk(d, 'Velg leksjon'); // knappen vises bare når det er trangt
+    deler.append(d);
+  }
+  if (oppgrupper.length > 1) {
+    const d = del('oppgavegruppe', 'Oppgavegruppe', 1, oppgrupper.map((o) => {
+      const b = knapp('', o.navn, () => { veksle(valgteOppgrupper, o.nokkel); bruk(); }, 'oppgruppe', o.nokkel);
+      b.append(el('span', '', o.navn), el('span', 'tf-antall'));
+      return b;
+    }));
+    lagNedtrekk(d, 'Velg oppgavegruppe');
     deler.append(d);
   }
 
@@ -253,19 +300,12 @@
   }
   boks = el('div', '', deler, smal);
   const minBoks = boks;
-  const velgLeksjon = deler.querySelector('.tf-velg');
-  const visLeksjoner = (vis) => {
-    if (!velgLeksjon) return;
-    velgLeksjon.parentElement.classList.toggle('tf-apen', vis);
-    velgLeksjon.setAttribute('aria-expanded', vis);
-  };
-  if (velgLeksjon) velgLeksjon.onclick = () => visLeksjoner(!velgLeksjon.parentElement.classList.contains('tf-apen'));
   boks.id = ID;
   boks.setAttribute('role', 'group'); boks.setAttribute('aria-label', 'Filtrer vurderingsoversikten');
-  boks.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; visLeksjoner(false); if (!panel.hidden) { visPanel(false); åpne.focus(); } });
+  boks.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; visNedtrekk(null); if (!panel.hidden) { visPanel(false); åpne.focus(); } });
   const klikkUtenfor = (e) => { if (!minBoks.isConnected) document.removeEventListener('click', klikkUtenfor, true); else {
     if (!panel.hidden && !minBoks.contains(e.target)) visPanel(false);
-    if (velgLeksjon && !velgLeksjon.parentElement.contains(e.target)) visLeksjoner(false);
+    if (!nedtrekk.some((d) => d.contains(e.target))) visNedtrekk(null);
   } };
   document.addEventListener('click', klikkUtenfor, true);
 
@@ -285,10 +325,10 @@
     boks.querySelectorAll('button[data-type]').forEach((b) => {
       const v = b.dataset.verdi;
       const på = { gruppe: () => grupper.includes(v), status: () => status, merke: () => valgteMerker.has(v),
-        rad: () => OMRADER.every(([i]) => valgteMerker.has(v + i)), leksjon: () => valgteLeksjoner.has(+v) }[b.dataset.type]();
+        rad: () => OMRADER.every(([i]) => valgteMerker.has(v + i)), leksjon: () => valgteLeksjoner.has(+v), oppgruppe: () => valgteOppgrupper.has(v) }[b.dataset.type]();
       b.setAttribute('aria-pressed', på);
     });
-    const aktiv = { gruppe: grupper.length > 0, status, spor: valgteMerker.size > 0, leksjon: valgteLeksjoner.size > 0 };
+    const aktiv = { gruppe: grupper.length > 0, status, spor: valgteMerker.size > 0, leksjon: valgteLeksjoner.size > 0, oppgavegruppe: valgteOppgrupper.size > 0 };
     boks.querySelectorAll('[data-nullstill]').forEach((x) => { x.style.visibility = aktiv[x.dataset.nullstill] ? 'visible' : 'hidden'; });
 
     const kol = g.gradebookGrid.grid.getColumns().filter((k) => k.type === 'assignment').length;
@@ -310,28 +350,38 @@
       }
     }
     const aktuelle = status && lastet ? oppgaver.filter((o) => o.venter) : oppgaver;
-    const medLeksjon = aktuelle.filter((o) => !valgteLeksjoner.size || valgteLeksjoner.has(o.leksjon));
-    const medSpor = aktuelle.filter((o) => !valgteMerker.size || valgteMerker.has(o.merke));
-    boks.querySelectorAll('button[data-type=merke],button[data-type=rad],button[data-type=leksjon]').forEach((b) => {
+    // Oppgavene som er igjen med alt som er valgt, bortsett fra i delen knappen selv hører til.
+    const uten = (del) => aktuelle.filter((o) => (del === 'spor' || !valgteMerker.size || valgteMerker.has(o.merke))
+      && (del === 'leksjon' || !valgteLeksjoner.size || valgteLeksjoner.has(o.leksjon))
+      && (del === 'oppgruppe' || !valgteOppgrupper.size || valgteOppgrupper.has(o.oppgruppe)));
+    const forSpor = uten('spor'), forLeksjon = uten('leksjon'), forOppgruppe = uten('oppgruppe');
+    boks.querySelectorAll('button[data-type=merke],button[data-type=rad],button[data-type=leksjon],button[data-type=oppgruppe]').forEach((b) => {
       const v = b.dataset.verdi, type = b.dataset.type;
-      const treff = type === 'leksjon' ? medSpor.some((o) => o.leksjon === +v)
-        : medLeksjon.some((o) => o.merke && (type === 'rad' ? o.merke.startsWith(v) : o.merke === v));
+      const n = type === 'leksjon' ? forLeksjon.filter((o) => o.leksjon === +v).length
+        : type === 'oppgruppe' ? forOppgruppe.filter((o) => o.oppgruppe === v).length
+        : forSpor.filter((o) => o.merke && (type === 'rad' ? o.merke.startsWith(v) : o.merke === v)).length;
+      const treff = n > 0;
+      if (type === 'oppgruppe' && b.lastElementChild.textContent !== String(n)) b.lastElementChild.textContent = n;
       b.classList.toggle('tf-tom', !treff && b.getAttribute('aria-pressed') !== 'true');
       const navn = b.dataset.navn || (b.dataset.navn = b.title);
       const hjelp = treff ? navn : `${navn} – ingen treff`;
       if (b.title !== hjelp) { b.title = hjelp; b.setAttribute('aria-label', hjelp); }
     });
 
-    if (velgLeksjon) {
-      const t = (aktiv.leksjon ? spenn(valgteLeksjoner) : 'Alle') + ' ▾';
-      if (velgLeksjon.textContent !== t) velgLeksjon.textContent = t;
-      velgLeksjon.classList.toggle('tf-valgt', aktiv.leksjon);
-    }
+    const valgteNavn = oppgrupper.filter((o) => valgteOppgrupper.has(o.nokkel)).map((o) => o.navn);
+    const oppgTekst = valgteNavn.length > 1 ? `${valgteNavn.length} valgt` : valgteNavn[0];
+    nedtrekk.forEach((d) => {
+      const erLeksjon = d.classList.contains('tf-leksjon'), på = erLeksjon ? aktiv.leksjon : aktiv.oppgavegruppe;
+      const b = d.querySelector('.tf-velg'), t = (på ? (erLeksjon ? spenn(valgteLeksjoner) : oppgTekst) : 'Alle') + ' ▾';
+      if (b.textContent !== t) b.textContent = t;
+      b.classList.toggle('tf-valgt', på);
+    });
     const tekster = {
       gruppe: aktiv.gruppe && (ekteGrupper.length ? 'Gruppe ' : '') + seksjoner.filter((s) => grupper.includes(String(s.id))).map(kortNavn).join(', '),
       status: aktiv.status && 'Å vurdere',
       spor: aktiv.spor && SPOR.map((s) => { const t = OMRADER.filter(([i]) => valgteMerker.has(s + i)).map(([i]) => i).join(''); return t && s + t; }).filter(Boolean).join(' '),
       leksjon: aktiv.leksjon && `L ${spenn(valgteLeksjoner)}`,
+      oppgavegruppe: aktiv.oppgavegruppe && (valgteNavn.length > 1 ? `${valgteNavn.length} oppgavegrupper` : oppgTekst),
     };
     const nøkkel = JSON.stringify([tekster, tekst]);
     if (nøkkel !== sisteBrikker) {
@@ -367,8 +417,19 @@
     #${ID}[data-steg="2"] .tf-teller,#${ID}[data-steg="3"] .tf-teller{font-size:11px}
     #${ID} .tf-velg{display:none;width:74px;overflow:hidden;text-overflow:ellipsis}
     #${ID}[data-steg="3"] .tf-velg{display:block}
-    #${ID}[data-steg="3"] .tf-leksjon .tf-rute{display:none;position:absolute;top:calc(100% + 5px);right:0;padding:10px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
-    #${ID}[data-steg="3"] .tf-leksjon.tf-apen .tf-rute{display:grid}
+    #${ID} .tf-oppgavegruppe .tf-velg{display:block;width:128px;text-align:left;padding:0 8px}
+    #${ID}[data-steg="1"] .tf-oppgavegruppe .tf-velg{width:112px}
+    #${ID}[data-steg="2"] .tf-oppgavegruppe .tf-velg,#${ID}[data-steg="3"] .tf-oppgavegruppe .tf-velg{width:100px;padding:0 6px}
+    #${ID}[data-steg="3"] .tf-leksjon .tf-rute,#${ID} .tf-oppgavegruppe .tf-rute{display:none;position:absolute;top:calc(100% + 5px);right:0;padding:10px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
+    #${ID}[data-steg="3"] .tf-leksjon.tf-apen .tf-rute,#${ID} .tf-oppgavegruppe.tf-apen .tf-rute{display:grid}
+    #${ID} .tf-oppgavegruppe .tf-rute button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:0 9px}
+    #${ID} .tf-oppgavegruppe{align-self:flex-start}
+    #${ID} .tf-oppgavegruppe .tf-rute{box-sizing:border-box;width:max-content;min-width:100%;grid-template-columns:1fr!important;justify-content:stretch}
+    #${ID} .tf-oppgavegruppe .tf-rute button span:first-child{max-width:260px;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+    #${ID} .tf-antall{flex:none;font-size:12px;color:#586874}
+    #${ID} .tf-panel .tf-oppgavegruppe .tf-velg{display:none}
+    #${ID} .tf-panel .tf-oppgavegruppe .tf-rute{display:flex;flex-wrap:wrap;position:static;width:auto;justify-content:flex-start;padding:0;border:0;box-shadow:none}
+    #${ID} .tf-panel .tf-oppgavegruppe .tf-rute button{width:auto;height:26px;gap:8px}
     #${ID} .tf-smal{display:none;position:relative;align-items:center;gap:8px;height:56px}
     #${ID}[data-steg=smal] .tf-smal,#${ID}[data-steg=topp] .tf-smal{display:flex}
     #${ID}[data-steg=smal]{bottom:3px}
@@ -414,7 +475,7 @@
     panel.style.maxWidth = `${Math.round(topp ? l.width : l.width - fra)}px`;
     if (steg === minBoks.dataset.steg) return;
     minBoks.dataset.steg = steg;
-    visLeksjoner(false);
+    visNedtrekk(null);
     if (steg === 'smal' || topp) panel.append(deler); else { visPanel(false); minBoks.prepend(deler); }
   }
   tilpass();
@@ -427,7 +488,7 @@
   // ---------- Vis, skjul og hold ved like ----------
   function fjern() {
     // Rydd spor- og leksjonsvalg, ellers ville oppgaver vært skjult uten en meny å slå dem på med.
-    valgteMerker.clear(); valgteLeksjoner.clear();
+    valgteMerker.clear(); valgteLeksjoner.clear(); valgteOppgrupper.clear();
     try { const g = finnTabell(); if (g && haddeValg) g.onFilterToAssignments([]); } catch (_) { /* siden er borte */ }
     haddeValg = false;
     document.getElementById(ID)?.remove();
@@ -442,7 +503,7 @@
       if (!skalVises()) { if (boks) fjern(); return; }
       const g = boks && boks.isConnected && finnTabell();
       // Bygg på nytt hvis oppgavene med spor-ikon først kom til (eller forsvant) etter at menyen ble laget.
-      if (g && harSpor(g) === bygdMedSpor) { oppdater(); tilpassNå(); }
+      if (g && signatur(g) === bygdMed) { oppdater(); tilpassNå(); }
       else bygg();
     } catch (e) {
       feil++;

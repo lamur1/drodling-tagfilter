@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Tagfilter",
-  "version": "2026.12.24.0937",
-  "description": "Filtermeny i Canvas' vurderingsoversikt: gruppe, status, spor og leksjon.",
+  "version": "2026.12.25.0913",
+  "description": "Filtermeny i Canvas' vurderingsoversikt: gruppe, status, spor, leksjon og oppgavegruppe.",
   "permissions": [
     "storage"
   ],
