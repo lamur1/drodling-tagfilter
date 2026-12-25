@@ -176,3 +176,4 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Sett 25.12.2026 i live og beta: bare Spor, Leksjon og Oppgavegruppe ble vist. Begge delene avhenger av Canvas' filterfunksjon (`finnSettFiltre`), som ble søkt etter bare én gang.
 - Rettet: leter videre i ca. ett minutt og bygger menyen på nytt når den finnes, leser Reacts «current»-tre, og godtar flere skrivemåter av funksjonen.
 - Årsaken er IKKE bekreftet i ekte Canvas (var logget ut av beta). Mangler delene fortsatt, har Canvas trolig endret funksjonen.
+- Målt i beta 571 samme dag: Canvas' filterfunksjon er UENDRET, og både gammel og ny regel finner den – med og uten filtre valgt, og fra første øyeblikk tabellen er klar (2 innlastinger). Feilen lot seg ikke gjenskape; årsaken er fortsatt ukjent (forbigående). Ny versjon leter videre og skal hente seg inn. Skjer det igjen: noter fag, nettadresse og om det retter seg etter ny lasting.
