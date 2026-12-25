@@ -171,3 +171,8 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Tomme grupper og grupper med bare upubliserte oppgaver vises ikke. Bare én gruppe i faget → delen vises ikke.
 - Breddene er nå 825/743/688/549 px; under det «Filter ▾».
 - Testsiden ligger nå i `test/` (oppdiktede elever): `test/kjor.sh`. 51 kontroller.
+
+### 2026.12.25.0933 – Gruppe og Status kunne mangle
+- Sett 25.12.2026 i live og beta: bare Spor, Leksjon og Oppgavegruppe ble vist. Begge delene avhenger av Canvas' filterfunksjon (`finnSettFiltre`), som ble søkt etter bare én gang.
+- Rettet: leter videre i ca. ett minutt og bygger menyen på nytt når den finnes, leser Reacts «current»-tre, og godtar flere skrivemåter av funksjonen.
+- Årsaken er IKKE bekreftet i ekte Canvas (var logget ut av beta). Mangler delene fortsatt, har Canvas trolig endret funksjonen.

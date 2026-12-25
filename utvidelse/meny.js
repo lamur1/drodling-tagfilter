@@ -36,13 +36,21 @@
   }
   // Funksjonen Canvas selv bruker når et filter velges under «Bruk filtre». null = ikke funnet.
   function finnSettFiltre() {
-    const RX = /^\(?(\w+)\)?\s*=>\s*\{\s*\w+\(\{\s*appliedFilters:\s*\1\s*\}\);?\s*\}$/;
+    // Kjennetegn: en kort funksjon med ett argument som bare lagrer det som appliedFilters.
+    // Skrivemåten kan variere mellom Canvas-versjoner (x=>{s({appliedFilters:x})}, x=>s({…}), function(x){…}).
+    const erSetter = (fn) => {
+      if (typeof fn !== 'function' || fn.length !== 1) return false;
+      const t = String(fn);
+      const navn = t.length < 160 && (t.match(/^(?:function\s*\w*\s*)?\(?\s*([\w$]+)/) || [])[1];
+      return !!navn && (t.match(/\w+\s*:/g) || []).length === 1 && new RegExp(`\\bappliedFilters:\\s*${navn.replace(/\$/g, '\\$')}\\s*\\}`).test(t);
+    };
     const rotter = new Set();
     for (const el of document.querySelectorAll('#gradebook_wrapper *')) {
       let f = fiber(el);
       if (!f) continue;
       while (f.return) f = f.return;
-      rotter.add(f);
+      // React har to utgaver av treet; bare «current» er sikkert oppdatert.
+      rotter.add((f.stateNode && f.stateNode.current) || f);
     }
     for (const rot of rotter) {
       const ko = [rot];
@@ -52,7 +60,7 @@
         if (f.child) ko.push(f.child);
         if (typeof f.type !== 'function' || f.stateNode) continue;
         for (let h = f.memoizedState, i = 0; h && typeof h === 'object' && 'memoizedState' in h && i < 100; h = h.next, i++) {
-          if (typeof h.memoizedState === 'function' && RX.test(String(h.memoizedState))) return h.memoizedState;
+          if (erSetter(h.memoizedState)) return h.memoizedState;
         }
       }
     }
@@ -497,14 +505,16 @@
   }
   const skalVises = () => document.documentElement.dataset.tagfilter === 'vis'; // settes av bro.js
   let feil = 0;
+  let letinger = 0; // Canvas kan være uferdig når menyen bygges: let videre i ca. ett minutt, ellers mangler Gruppe og Status
   function puls() {
     if (feil >= 3) return; // Canvas er trolig endret: gi opp stille
     try {
       if (!skalVises()) { if (boks) fjern(); return; }
       const g = boks && boks.isConnected && finnTabell();
       // Bygg på nytt hvis oppgavene med spor-ikon først kom til (eller forsvant) etter at menyen ble laget.
-      if (g && signatur(g) === bygdMed) { oppdater(); tilpassNå(); }
-      else bygg();
+      const fantSetter = g && !settFiltre && letinger++ < 40 && finnSettFiltre();
+      if (g && !fantSetter && signatur(g) === bygdMed) { oppdater(); tilpassNå(); }
+      else if (bygg() !== false && settFiltre) letinger = 0;
     } catch (e) {
       feil++;
       console.warn('[Tagfilter] stoppet:', e && e.message);
