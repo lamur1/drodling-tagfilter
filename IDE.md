@@ -182,3 +182,8 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Prosjektleder valgte utgave 3 av 5: hver del ligger på en svak grå flate (#f3f5f7). Ikke ulike farger per del: blått betyr bare «valgt».
 - Vraket: rammer (dobbelt opp med knapperammene), skillelinjer, blå overskrifter.
 - Breddene er nå 857/781/724/585 px.
+
+### 2026.12.25.2136 – plass på 13 tommer
+- Målt i beta 571 ved 1440 px vindu og full Canvas-meny: 734 px mellom «Vurderingsoversikt» og knappene til høyre. Menyen trengte 724 + 36 luft, så Leksjon ble nedtrekk.
+- Status smalere når det er trangt: «Viser» skjules («17 av 95 oppg.», hele teksten ved hover). Luften rundt menyen 36 → 26, 2 px mellom knappene. Trenger nå 689 (557 med Leksjon som nedtrekk).
+- «Ingenting å vurdere» → «Ingen å vurdere».

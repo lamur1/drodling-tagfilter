@@ -345,9 +345,14 @@
     // Antall som venter (i valgte grupper), og hvilke knapper som ikke gir treff med det som ellers er valgt.
     const oppgaver = oversikt(g);
     const antall = oppgaver.reduce((n, o) => n + o.venter, 0);
-    const tekst = !lastet ? 'Laster …' : status && (!kol || !rader) ? 'Ingenting å vurdere'
+    const tekst = !lastet ? 'Laster …' : status && (!kol || !rader) ? 'Ingen å vurdere'
       : kol >= oppgaver.length ? `Viser alle ${kol} oppg.` : `Viser ${kol} av ${oppgaver.length} oppg.`;
-    if (teller.textContent !== tekst) teller.textContent = tekst;
+    // «Viser» skjules når det er trangt (trinn 2 og 3): «17 av 95 oppg.»
+    if (teller.textContent !== tekst) {
+      const m = tekst.match(/^(Viser )(.*)$/);
+      teller.replaceChildren(...(m ? [el('span', 'tf-viser', m[1]), m[2]] : [tekst]));
+      teller.title = m ? tekst.replace('oppg.', 'oppgaver') : '';
+    }
     const statusKnapp = boks.querySelector('button[data-type=status]');
     if (statusKnapp) {
       const t = lastet ? `Å vurdere · ${antall}` : 'Å vurdere';
@@ -406,7 +411,7 @@
     #gradebook-toolbar-instui-nav{position:relative}
     #${ID}{--b:28px;--h:26px;--i:34px;--g:8px;--p:8px;--t:128px;--f:13px;position:absolute;bottom:3px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
     #${ID}[data-steg="1"]{--b:26px;--h:25px;--i:30px;--g:7px;--p:7px;--t:118px}
-    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:5px;--p:6px;--t:114px;--f:12px}
+    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:5px;--p:6px;--t:90px;--f:12px}
     #${ID} .tf-deler{display:flex;gap:var(--g);width:max-content}
     /* Lyse felt samler det som hører sammen. Nøytral grå med vilje: blått betyr bare «valgt». */
     #${ID} .tf-del{position:relative;box-sizing:border-box;padding:3px var(--p) 6px;border-radius:8px;background:#f3f5f7}
@@ -424,6 +429,9 @@
     #${ID} .tf-x{height:17px;min-width:22px;padding:0;border:0;background:transparent;color:#0770a3;visibility:hidden}
     #${ID} .tf-teller{min-width:var(--t);line-height:var(--h);font-size:12px;color:#586874;white-space:nowrap}
     #${ID}[data-steg="2"] .tf-teller,#${ID}[data-steg="3"] .tf-teller{font-size:11px}
+    #${ID}[data-steg="2"] .tf-viser,#${ID}[data-steg="3"] .tf-viser{display:none}
+    #${ID} .tf-teller::first-letter{text-transform:uppercase}
+    #${ID}[data-steg="2"] .tf-rute,#${ID}[data-steg="3"] .tf-rute{gap:2px}
     #${ID} .tf-velg{display:none;width:74px;overflow:hidden;text-overflow:ellipsis}
     #${ID}[data-steg="3"] .tf-velg{display:block}
     #${ID} .tf-oppgavegruppe .tf-velg{display:block;width:128px;text-align:left;padding:0 8px}
@@ -456,7 +464,7 @@
   document.head.append(stil);
 
   // ---------- Legg menyen mellom «Vurderingsoversikt» og knappene til høyre ----------
-  const LUFT_V = 22, LUFT_H = 14, MINST_SMAL = 330; // under dette får ikke «Filter ▾» + valgene plass på linjen
+  const LUFT_V = 16, LUFT_H = 10, MINST_SMAL = 330; // under dette får ikke «Filter ▾» + valgene plass på linjen
   linje.append(boks);
   bruk();
   const bredder = ['0', '1', '2', '3'].map((st) => { boks.dataset.steg = st; return Math.ceil(deler.getBoundingClientRect().width); });
