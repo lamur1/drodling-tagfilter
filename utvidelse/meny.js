@@ -404,18 +404,19 @@
   stil.id = ID + '-stil';
   stil.textContent = `
     #gradebook-toolbar-instui-nav{position:relative}
-    #${ID}{--b:28px;--h:26px;--i:34px;--g:20px;--t:128px;--f:13px;position:absolute;bottom:8px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
-    #${ID}[data-steg="1"]{--b:26px;--h:25px;--i:30px;--g:15px;--t:118px}
-    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:11px;--t:114px;--f:12px}
+    #${ID}{--b:28px;--h:26px;--i:34px;--g:8px;--p:8px;--t:128px;--f:13px;position:absolute;bottom:3px;z-index:20;font:var(--f)/1 Lato,sans-serif;color:#2d3b45}
+    #${ID}[data-steg="1"]{--b:26px;--h:25px;--i:30px;--g:7px;--p:7px;--t:118px}
+    #${ID}[data-steg="2"],#${ID}[data-steg="3"]{--b:24px;--h:24px;--i:27px;--g:5px;--p:6px;--t:114px;--f:12px}
     #${ID} .tf-deler{display:flex;gap:var(--g);width:max-content}
-    #${ID} .tf-del{position:relative}
+    /* Lyse felt samler det som hører sammen. Nøytral grå med vilje: blått betyr bare «valgt». */
+    #${ID} .tf-del{position:relative;box-sizing:border-box;padding:3px var(--p) 6px;border-radius:8px;background:#f3f5f7}
     #${ID} .tf-topp{display:flex;align-items:center;justify-content:space-between;height:17px;margin-bottom:2px;font-size:12px;color:#586874}
     #${ID} .tf-rute{display:grid;gap:3px;grid-auto-rows:var(--h);justify-content:start}
     #${ID} button{box-sizing:border-box;height:var(--h);min-width:var(--b);padding:0 3px;margin:0;border:1px solid #c7cdd1;border-radius:5px;background:#fff;color:#2d3b45;font:inherit;cursor:pointer;white-space:nowrap}
     #${ID} button:hover{background:#f0f7fb}
     #${ID} button:focus-visible{outline:2px solid #0770a3;outline-offset:1px}
     #${ID} button[aria-pressed=true],#${ID} .tf-valgt{background:#cfe6f3;border-color:#0770a3;box-shadow:inset 0 0 0 1px #0770a3}
-    #${ID} button.tf-tom{color:#75808a;background:#f5f6f7;border-color:#e3e7ea}
+    #${ID} button.tf-tom{color:#75808a;background:transparent;border-color:#dde2e6}
     #${ID} .tf-spor button.tf-tom{color:rgba(45,59,69,.32)}
     #${ID} .tf-spor .tf-rute button{font-size:15px;min-width:var(--i)}
     #${ID} button[data-type=rad]:not([aria-pressed=true]){border-color:transparent;background:transparent}
@@ -428,10 +429,9 @@
     #${ID} .tf-oppgavegruppe .tf-velg{display:block;width:128px;text-align:left;padding:0 8px}
     #${ID}[data-steg="1"] .tf-oppgavegruppe .tf-velg{width:112px}
     #${ID}[data-steg="2"] .tf-oppgavegruppe .tf-velg,#${ID}[data-steg="3"] .tf-oppgavegruppe .tf-velg{width:100px;padding:0 6px}
-    #${ID}[data-steg="3"] .tf-leksjon .tf-rute,#${ID} .tf-oppgavegruppe .tf-rute{display:none;position:absolute;top:calc(100% + 5px);right:0;padding:10px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
+    #${ID}[data-steg="3"] .tf-leksjon .tf-rute,#${ID} .tf-oppgavegruppe .tf-rute{display:none;position:absolute;top:calc(27px + var(--h));right:0;padding:10px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(45,59,69,.18)}
     #${ID}[data-steg="3"] .tf-leksjon.tf-apen .tf-rute,#${ID} .tf-oppgavegruppe.tf-apen .tf-rute{display:grid}
     #${ID} .tf-oppgavegruppe .tf-rute button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:0 9px}
-    #${ID} .tf-oppgavegruppe{align-self:flex-start}
     #${ID} .tf-oppgavegruppe .tf-rute{box-sizing:border-box;width:max-content;min-width:100%;grid-template-columns:1fr!important;justify-content:stretch}
     #${ID} .tf-oppgavegruppe .tf-rute button span:first-child{max-width:260px;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
     #${ID} .tf-antall{flex:none;font-size:12px;color:#586874}
@@ -452,7 +452,7 @@
     #${ID}[data-steg=topp] .tf-brikker{flex-wrap:nowrap}
     #${ID}[data-steg=topp] .tf-panel{top:36px}
     #${ID} .tf-panel[hidden]{display:none}
-    #${ID} .tf-panel .tf-deler{flex-wrap:wrap;width:auto;gap:12px 20px}`;
+    #${ID} .tf-panel .tf-deler{flex-wrap:wrap;width:auto;gap:8px}`;
   document.head.append(stil);
 
   // ---------- Legg menyen mellom «Vurderingsoversikt» og knappene til høyre ----------

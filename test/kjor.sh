@@ -8,6 +8,6 @@ P=$(mktemp -d)
 node --check ../utvidelse/meny.js || exit 1
 chrome() { "$C" --headless=new --user-data-dir="$P/$1" --no-first-run --virtual-time-budget=250000 "${@:2}" 2>/dev/null; }
 chrome k --window-size=1600,700 --dump-dom "file://$PWD/side.html" > "$UT/ut.txt" &
-for b in 1400 1050 541; do chrome "b$b" --window-size=1450,250 --screenshot="$UT/b$b.png" "file://$PWD/side.html#$b" >/dev/null & done
+for b in 1450 1300 1150 541; do chrome "b$b" --window-size=1500,250 --screenshot="$UT/b$b.png" "file://$PWD/side.html#$b" >/dev/null & done
 wait; rm -rf "$P"
 sed -n '/id="ut"/,/<\/pre>/p' "$UT/ut.txt" | grep -E '^OK|FEIL|KRASJ|SLUTT|OVERLAPPER|^[0-9]+:|MED OPPG' | awk '/^OK/{n++;next}{print}END{print n+0" OK"}'

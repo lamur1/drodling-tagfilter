@@ -177,3 +177,8 @@ Mulig senere: egen knapp «Ikke fullført» for å følge opp elever som skal le
 - Rettet: leter videre i ca. ett minutt og bygger menyen på nytt når den finnes, leser Reacts «current»-tre, og godtar flere skrivemåter av funksjonen.
 - Årsaken er IKKE bekreftet i ekte Canvas (var logget ut av beta). Mangler delene fortsatt, har Canvas trolig endret funksjonen.
 - Målt i beta 571 samme dag: Canvas' filterfunksjon er UENDRET, og både gammel og ny regel finner den – med og uten filtre valgt, og fra første øyeblikk tabellen er klar (2 innlastinger). Feilen lot seg ikke gjenskape; årsaken er fortsatt ukjent (forbigående). Ny versjon leter videre og skal hente seg inn. Skjer det igjen: noter fag, nettadresse og om det retter seg etter ny lasting.
+
+### 2026.12.25.2129 – lyse felt
+- Prosjektleder valgte utgave 3 av 5: hver del ligger på en svak grå flate (#f3f5f7). Ikke ulike farger per del: blått betyr bare «valgt».
+- Vraket: rammer (dobbelt opp med knapperammene), skillelinjer, blå overskrifter.
+- Breddene er nå 857/781/724/585 px.
